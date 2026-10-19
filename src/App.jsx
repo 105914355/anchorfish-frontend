@@ -57,12 +57,6 @@ function App() {
           <button type="submit">GO</button>
         </form>
 
-        {message && (
-          <p className="feedback" role="status">
-            {message}
-          </p>
-        )}
-
         <p className="scroll-message">
           Scroll down or use the Navigation bar for more information!
         </p>
