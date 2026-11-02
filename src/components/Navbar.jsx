@@ -3,7 +3,7 @@ import { SunIcon } from "../components/Icons.jsx";
 
 const navItems = ["home", "about", "help"];
 
-function Navbar({ activePage }) {
+function Navbar({ activePage, onToggleTheme}) {
   return (
     <header className="top-bar">
       <a className="brand" href="#home" aria-label="Have I Been Phished home">
@@ -12,7 +12,7 @@ function Navbar({ activePage }) {
       </a>
 
       <div className="top-bar-actions">
-        <button className="theme-button" type="button" aria-label="Dark mode">
+        <button className="theme-button" type="button" aria-label="Dark mode" onClick={onToggleTheme}>
           <SunIcon />
         </button>
         <span className="top-bar-divider" aria-hidden="true" />

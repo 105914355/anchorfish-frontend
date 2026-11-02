@@ -21,6 +21,12 @@ function App() {
   const [currentPage, setCurrentPage] = useState(getCurrentPage);
   const Page = pages[currentPage];
 
+  const [currentTheme, setCurrentTheme] = useState("dark");
+
+  function toggleTheme() {
+    setCurrentTheme(currentTheme === "light" ? "dark" : "light");
+  }
+
   useEffect(() => {
     function updatePage() {
       setCurrentPage(getCurrentPage());
@@ -32,7 +38,7 @@ function App() {
 
   return (
     <div className="app-shell">
-      <Navbar activePage={currentPage} />
+      <Navbar activePage={currentPage} onToggleTheme={toggleTheme} />
       <Page />
       <Footer />
     </div>
