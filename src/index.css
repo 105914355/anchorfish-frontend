@@ -124,9 +124,7 @@
   color-scheme: light;
 }
 
-/* ------------------------------------------------------------
-   Base styles
-   ------------------------------------------------------------ */
+/*  Base styles */
 :root {
   font-family: "Roboto Flex", Roboto, Arial, sans-serif;
   font-synthesis: none;
