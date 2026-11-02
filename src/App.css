@@ -1,13 +1,13 @@
 .app-shell {
-  --surface: #131318;
-  --surface-raised: #1c1b22;
-  --on-surface: #e4e1e9;
-  --on-surface-variant: #c7c5d0;
-  --outline-variant: #46464f;
-  --primary: #bdc2ff;
-  --on-primary: #262b61;
-  --secondary-container: #444559;
-  --on-secondary-container: #e1e0f9;
+  --surface: var(--md-sys-color-surface);
+  --surface-raised: var(--md-sys-color-surface-container-low);
+  --on-surface: var(--md-sys-color-on-surface);
+  --on-surface-variant: var(--md-sys-color-on-surface-variant);
+  --outline-variant: var(--md-sys-color-outline-variant);
+  --primary: var(--md-sys-color-primary);
+  --on-primary: var(--md-sys-color-on-primary);
+  --secondary-container: var(--md-sys-color-secondary-container);
+  --on-secondary-container: var(--md-sys-color-on-secondary-container);
 
   min-height: 100vh;
   display: flex;
