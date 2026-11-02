@@ -134,8 +134,8 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  color: #e4e1e9;
-  background: #131318;
+  color: var(--md-sys-color-on-surface);
+  background: var(--md-sys-color-surface);
   color-scheme: dark;
 }
 
