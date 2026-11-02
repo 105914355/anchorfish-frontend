@@ -1,22 +1,10 @@
 .app-shell {
-  --surface: var(--md-sys-color-surface);
-  --surface-raised: var(--md-sys-color-surface-container-low);
-  --on-surface: var(--md-sys-color-on-surface);
-  --on-surface-variant: var(--md-sys-color-on-surface-variant);
-  --outline-variant: var(--md-sys-color-outline-variant);
-  --primary: var(--md-sys-color-primary);
-  --on-primary: var(--md-sys-color-on-primary);
-  --primary-container: var(--md-sys-color-primary-container);
-  --on-primary-container: var(--md-sys-color-on-primary-container);
-  --secondary-container: var(--md-sys-color-secondary-container);
-  --on-secondary-container: var(--md-sys-color-on-secondary-container);
-
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  color: var(--on-surface);
-  background: var(--surface);
+  color: var(--md-sys-color-on-surface);
+  background: var(--md-sys-color-surface);
 }
 
 .top-bar {
@@ -33,7 +21,7 @@
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  color: var(--on-surface);
+  color: var(--md-sys-color-on-surface);
   font-size: 22px;
   font-weight: 400;
   line-height: 28px;
@@ -77,7 +65,7 @@
   width: 1px;
   height: 24px;
   flex: 0 0 auto;
-  background: var(--outline-variant);
+  background: var(--md-sys-color-outline-variant);
 }
 
 .main-nav {
@@ -92,7 +80,7 @@
   justify-content: center;
   padding: 0 16px;
   border-radius: 20px;
-  color: var(--on-surface-variant);
+  color: var(--md-sys-color-on-surface-variant);
   font-size: 14px;
   font-weight: 500;
   letter-spacing: 0.1px;
@@ -102,12 +90,12 @@
 }
 
 .nav-link:hover {
-  background: var(--surface-raised);
+  background: var(--md-sys-color-surface-container-low);
 }
 
 .nav-link.active {
-  color: var(--on-secondary-container);
-  background: var(--secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  background: var(--md-sys-color-secondary-container);
 }
 
 .login-divider {
@@ -116,8 +104,8 @@
 
 .login-button {
   padding: 0 24px;
-  color: var(--on-primary);
-  background: var(--primary);
+  color: var(--md-sys-color-on-primary);
+  background: var(--md-sys-color-primary);
 }
 
 .login-button:hover,
@@ -149,7 +137,7 @@
 .about-copy h1,
 .help-content h1 {
   margin: 0;
-  color: var(--on-surface);
+  color: var(--md-sys-color-on-surface);
   font-size: clamp(36px, 4vw, 48px);
   font-weight: 400;
   letter-spacing: -0.5px;
@@ -159,7 +147,7 @@
 .about-copy p {
   max-width: 1056px;
   margin: 28px 0 0;
-  color: var(--on-surface-variant);
+  color: var(--md-sys-color-on-surface-variant);
   font-size: clamp(18px, 2vw, 24px);
   letter-spacing: 0.2px;
   line-height: 1.5;
@@ -186,8 +174,8 @@
 .faq-item {
   overflow: hidden;
   border-radius: 20px;
-  color: var(--on-surface);
-  background: var(--surface-raised);
+  color: var(--md-sys-color-on-surface);
+  background: var(--md-sys-color-surface-container-low);
 }
 
 .faq-item summary {
@@ -213,8 +201,8 @@
   content: "";
   width: 9px;
   height: 9px;
-  border-right: 1.5px solid var(--on-surface-variant);
-  border-bottom: 1.5px solid var(--on-surface-variant);
+  border-right: 1.5px solid var(--md-sys-color-on-surface-variant);
+  border-bottom: 1.5px solid var(--md-sys-color-on-surface-variant);
   transform: translateY(-2px) rotate(45deg);
   transition: transform 160ms ease;
 }
@@ -225,7 +213,7 @@
 
 .faq-item p {
   padding: 0 24px 22px;
-  color: var(--on-surface-variant);
+  color: var(--md-sys-color-on-surface-variant);
   font-size: 18px;
   line-height: 1.5;
 }
@@ -235,7 +223,7 @@
   align-items: center;
   gap: 8px;
   margin: 24px 0 0;
-  color: var(--on-surface-variant);
+  color: var(--md-sys-color-on-surface-variant);
   font-size: 12px;
   line-height: 18px;
 }
@@ -264,8 +252,8 @@
   place-items: center;
   margin-bottom: 32px;
   border-radius: 28px;
-  color: var(--on-primary-container);
-  background: var(--primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  background: var(--md-sys-color-primary-container);
 }
 
 .shield-mark svg {
@@ -275,7 +263,7 @@
 
 .link-checker h1 {
   margin: 0;
-  color: var(--on-surface);
+  color: var(--md-sys-color-on-surface);
   font-size: clamp(32px, 3.35vw, 48px);
   font-weight: 400;
   letter-spacing: -0.5px;
@@ -284,7 +272,7 @@
 
 .intro-copy {
   margin: 12px 0 32px;
-  color: var(--on-surface-variant);
+  color: var(--md-sys-color-on-surface-variant);
   font-size: 16px;
   line-height: 24px;
 }
@@ -296,9 +284,9 @@
   align-items: center;
   gap: 12px;
   padding: 6px 8px;
-  border: 1px solid var(--primary);
+  border: 1px solid var(--md-sys-color-primary);
   border-radius: 8px;
-  background: var(--surface);
+  background: var(--md-sys-color-surface);
   text-align: left;
 }
 
@@ -309,8 +297,8 @@
   flex: 0 0 auto;
   place-items: center;
   border-radius: 50%;
-  color: var(--on-surface-variant);
-  background: var(--surface-raised);
+  color: var(--md-sys-color-on-surface-variant);
+  background: var(--md-sys-color-surface-container-low);
 }
 
 .input-icon svg {
@@ -328,19 +316,19 @@
   padding: 0;
   border: 0;
   outline: 0;
-  color: var(--on-surface);
+  color: var(--md-sys-color-on-surface);
   background: transparent;
   font: inherit;
   font-size: 16px;
 }
 
 .link-form input::placeholder {
-  color: var(--on-surface-variant);
+  color: var(--md-sys-color-on-surface-variant);
   opacity: 1;
 }
 
 .link-form:focus-within {
-  outline: 2px solid color-mix(in srgb, var(--primary) 36%, transparent);
+  outline: 2px solid color-mix(in srgb, var(--md-sys-color-primary) 36%, transparent);
   outline-offset: 3px;
 }
 
@@ -354,8 +342,8 @@
   padding: 0 16px;
   border: 0;
   border-radius: 20px;
-  color: var(--on-primary);
-  background: var(--primary);
+  color: var(--md-sys-color-on-primary);
+  background: var(--md-sys-color-primary);
   font: inherit;
   font-size: 14px;
   font-weight: 500;
@@ -375,7 +363,7 @@
 .url-example {
   align-self: flex-start;
   margin: 8px 0 0;
-  color: var(--on-surface-variant);
+  color: var(--md-sys-color-on-surface-variant);
   font-size: 12px;
   line-height: 18px;
 }
@@ -385,7 +373,7 @@
   align-items: center;
   gap: 8px;
   margin: 28px 0 0;
-  color: var(--on-surface-variant);
+  color: var(--md-sys-color-on-surface-variant);
   font-size: 12px;
   line-height: 18px;
 }
@@ -401,7 +389,7 @@
 
 .form-message {
   margin: 16px 0 0;
-  color: var(--primary);
+  color: var(--md-sys-color-primary);
   font-size: 14px;
 }
 
@@ -412,7 +400,7 @@
   justify-content: space-between;
   gap: 20px;
   padding: 0 24px;
-  color: var(--on-surface-variant);
+  color: var(--md-sys-color-on-surface-variant);
   font-size: 12px;
   line-height: 18px;
 }
@@ -428,7 +416,7 @@
 }
 
 .page-footer a:hover {
-  color: var(--on-surface);
+  color: var(--md-sys-color-on-surface);
   text-decoration: underline;
 }
 
