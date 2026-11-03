@@ -109,141 +109,8 @@
   background: var(--md-sys-color-primary);
 }
 
-.login-button:hover,
-.check-button:hover {
+.login-button:hover {
   filter: brightness(1.06);
-}
-
-.home-content {
-  min-height: 0;
-  flex: 1;
-  display: grid;
-  place-items: center;
-  padding: 32px 24px 54px;
-}
-
-.information-page {
-  min-height: 0;
-  flex: 1;
-  width: 100%;
-  padding: 72px 24px;
-}
-
-.about-copy {
-  width: min(100%, 1056px);
-  margin: 0 auto;
-  padding-top: 40px;
-}
-
-.about-copy h1,
-.help-content h1 {
-  margin: 0;
-  color: var(--md-sys-color-on-surface);
-  font-size: clamp(36px, 4vw, 48px);
-  font-weight: 400;
-  letter-spacing: -0.5px;
-  line-height: 1.2;
-}
-
-.about-copy p {
-  max-width: 1056px;
-  margin: 28px 0 0;
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: clamp(18px, 2vw, 24px);
-  letter-spacing: 0.2px;
-  line-height: 1.5;
-}
-
-.help-page {
-  padding-top: 64px;
-}
-
-.help-content {
-  width: min(100%, 816px);
-  margin: 0 auto;
-}
-
-.help-content h1 {
-  margin-bottom: 48px;
-}
-
-.faq-list {
-  display: grid;
-  gap: 8px;
-}
-
-.faq-item {
-  overflow: hidden;
-  border-radius: 20px;
-  color: var(--md-sys-color-on-surface);
-  background: var(--md-sys-color-surface-container-low);
-}
-
-.faq-item summary {
-  position: relative;
-  display: flex;
-  min-height: 64px;
-  align-items: center;
-  padding: 16px 56px 16px 24px;
-  font-size: 20px;
-  font-weight: 500;
-  line-height: 28px;
-  list-style: none;
-  cursor: pointer;
-}
-
-.faq-item summary::-webkit-details-marker {
-  display: none;
-}
-
-.faq-item summary::after {
-  position: absolute;
-  right: 24px;
-  content: "";
-  width: 9px;
-  height: 9px;
-  border-right: 1.5px solid var(--md-sys-color-on-surface-variant);
-  border-bottom: 1.5px solid var(--md-sys-color-on-surface-variant);
-  transform: translateY(-2px) rotate(45deg);
-  transition: transform 160ms ease;
-}
-
-.faq-item[open] summary::after {
-  transform: translateY(3px) rotate(225deg);
-}
-
-.faq-item p {
-  padding: 0 24px 22px;
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: 18px;
-  line-height: 1.5;
-}
-
-.help-security-note {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 24px 0 0;
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: 12px;
-  line-height: 18px;
-}
-
-.help-security-note svg {
-  width: 16px;
-  height: 16px;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.5;
-}
-
-.link-checker {
-  width: min(100%, 1056px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
 }
 
 .shield-mark {
@@ -260,113 +127,6 @@
 .shield-mark svg {
   width: 32px;
   height: 32px;
-}
-
-.link-checker h1 {
-  margin: 0;
-  color: var(--md-sys-color-on-surface);
-  font-size: clamp(32px, 3.35vw, 48px);
-  font-weight: 400;
-  letter-spacing: -0.5px;
-  line-height: 1.2;
-}
-
-.intro-copy {
-  margin: 12px 0 32px;
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: 16px;
-  line-height: 24px;
-}
-
-.link-form {
-  width: 100%;
-  min-height: 64px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 6px 8px;
-  border: 1px solid var(--md-sys-color-primary);
-  border-radius: 8px;
-  background: var(--md-sys-color-surface);
-  text-align: left;
-}
-
-.input-icon {
-  width: 36px;
-  height: 36px;
-  display: grid;
-  flex: 0 0 auto;
-  place-items: center;
-  border-radius: 50%;
-  color: var(--md-sys-color-on-surface-variant);
-  background: var(--md-sys-color-surface-container-low);
-}
-
-.input-icon svg {
-  width: 20px;
-  height: 20px;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-width: 1.7;
-}
-
-.link-form input {
-  min-width: 0;
-  height: 48px;
-  flex: 1;
-  padding: 0;
-  border: 0;
-  outline: 0;
-  color: var(--md-sys-color-on-surface);
-  background: transparent;
-  font: inherit;
-  font-size: 16px;
-}
-
-.link-form input::placeholder {
-  color: var(--md-sys-color-on-surface-variant);
-  opacity: 1;
-}
-
-.link-form:focus-within {
-  outline: 2px solid color-mix(in srgb, var(--md-sys-color-primary) 36%, transparent);
-  outline-offset: 3px;
-}
-
-.check-button {
-  min-height: 40px;
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 20px;
-  color: var(--md-sys-color-on-primary);
-  background: var(--md-sys-color-primary);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.check-button svg {
-  width: 20px;
-  height: 20px;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.5;
-}
-
-.url-example {
-  align-self: flex-start;
-  margin: 8px 0 0;
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: 12px;
-  line-height: 18px;
 }
 
 .privacy-note {
@@ -386,12 +146,6 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 1.5;
-}
-
-.form-message {
-  margin: 16px 0 0;
-  color: var(--md-sys-color-primary);
-  font-size: 14px;
 }
 
 .page-footer {
@@ -452,86 +206,11 @@
     display: none;
   }
 
-  .home-content {
-    padding: 32px 20px;
-  }
-
-  .information-page {
-    padding: 44px 20px;
-  }
-
-  .about-copy {
-    padding-top: 28px;
-  }
-
-  .about-copy h1,
-  .help-content h1 {
-    font-size: clamp(32px, 8vw, 40px);
-  }
-
-  .about-copy p {
-    margin-top: 20px;
-    font-size: 18px;
-  }
-
-  .help-content h1 {
-    margin-bottom: 32px;
-  }
-
-  .faq-item summary {
-    min-height: 56px;
-    padding: 14px 48px 14px 18px;
-    font-size: 16px;
-    line-height: 24px;
-  }
-
-  .faq-item summary::after {
-    right: 20px;
-  }
-
-  .faq-item p {
-    padding: 0 18px 18px;
-    font-size: 15px;
-  }
-
-  .faq-item {
-    border-radius: 16px;
-  }
-
   .shield-mark {
     width: 80px;
     height: 80px;
     margin-bottom: 24px;
     border-radius: 24px;
-  }
-
-  .link-checker h1 {
-    font-size: clamp(28px, 8vw, 38px);
-  }
-
-  .intro-copy {
-    max-width: 420px;
-    margin: 12px 0 28px;
-    font-size: 14px;
-  }
-
-  .link-form {
-    gap: 8px;
-  }
-
-  .input-icon {
-    width: 32px;
-    height: 32px;
-  }
-
-  .link-form input {
-    font-size: 14px;
-  }
-
-  .check-button {
-    gap: 4px;
-    padding: 0 12px;
-    font-size: 12px;
   }
 
   .page-footer {
@@ -544,14 +223,6 @@
 @media (max-width: 390px) {
   .brand {
     font-size: 14px;
-  }
-
-  .check-button {
-    padding: 0 9px;
-  }
-
-  .url-example {
-    font-size: 10px;
   }
 }
 
