@@ -39,7 +39,9 @@ function DropZone({
 
   function handleChoose(event) {
     const file = event.target.files[0];
-    if (file) onFile(file);
+    // Ignore a late pick from a file explorer left open while a dropped file
+    // is already being read.
+    if (file && status !== "reading") onFile(file);
     event.target.value = ""; // so choosing the same file again still works
   }
 
