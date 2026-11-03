@@ -1,11 +1,10 @@
 // Semicircle gauge: Figma "Risk gauge" in the Results score card.
-// Fixed colour bands: 0–350 green, 351–650 yellow, 651–1000 red.
+// Colour bands follow the scoring model's threshold, the same way the backend
+// picks risk_band: high above threshold, medium above half of it, else low.
 
 const CENTER_X = 160;
 const CENTER_Y = 160;
 const RADIUS = 140;
-const LOW_END = 350;
-const HIGH_START = 650;
 const GAP = 12; // small gap between the coloured arcs
 
 // Score 0 is the far left of the arc, 1000 the far right.
@@ -23,18 +22,21 @@ function arcPath(fromScore, toScore) {
   return `M ${start.x} ${start.y} A ${RADIUS} ${RADIUS} 0 0 1 ${end.x} ${end.y}`;
 }
 
-function RiskGauge({ score }) {
+// threshold: 0–1 from the CheckResult
+function RiskGauge({ score, threshold }) {
   const marker = pointAt(score);
+  const lowEnd = threshold * 500;
+  const highStart = threshold * 1000;
 
   return (
     <div className="gauge">
       <svg className="gauge__arcs" viewBox="0 0 320 170" aria-hidden="true">
-        <path className="gauge__arc gauge__arc--low" d={arcPath(0, LOW_END - GAP)} />
+        <path className="gauge__arc gauge__arc--low" d={arcPath(0, lowEnd - GAP)} />
         <path
           className="gauge__arc gauge__arc--medium"
-          d={arcPath(LOW_END + GAP, HIGH_START - GAP)}
+          d={arcPath(lowEnd + GAP, highStart - GAP)}
         />
-        <path className="gauge__arc gauge__arc--high" d={arcPath(HIGH_START + GAP, 1000)} />
+        <path className="gauge__arc gauge__arc--high" d={arcPath(highStart + GAP, 1000)} />
         <circle className="gauge__marker" cx={marker.x} cy={marker.y} r="14" />
       </svg>
       <p className="gauge__score">

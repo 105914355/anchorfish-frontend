@@ -7,7 +7,6 @@ import RiskChip from "../components/RiskChip.jsx";
 import {
   formatDateTime,
   formatMonthYear,
-  riskBandFromScore,
   toScore,
 } from "../format.js";
 import "./AccountPage.css";
@@ -123,7 +122,7 @@ function AccountPage({ user, onLogOut }) {
                     </a>
                   </td>
                   <td className="history__result">
-                    <RiskChip band={riskBandFromScore(score)} />
+                    <RiskChip band={item.risk_band} />
                   </td>
                   <td className="history__score">{score}</td>
                   <td className="history__date">

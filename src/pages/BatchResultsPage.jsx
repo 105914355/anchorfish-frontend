@@ -8,7 +8,7 @@ import {
   WarningIcon,
 } from "../components/Icons.jsx";
 import RiskChip from "../components/RiskChip.jsx";
-import { riskBandFromScore, toScore } from "../format.js";
+import { toScore } from "../format.js";
 import "./AccountPage.css"; // reuses the .history table styles
 import "./BatchResultsPage.css";
 
@@ -48,8 +48,7 @@ function BatchResultsPage({ batch }) {
   // Every result with its score and band, riskiest first.
   const rows = batch.results
     .map((result) => {
-      const score = toScore(result.probability);
-      return { ...result, score, band: riskBandFromScore(score) };
+      return { ...result, score: toScore(result.probability), band: result.risk_band };
     })
     .sort((a, b) => b.score - a.score);
 

@@ -5,21 +5,6 @@ export function toScore(probability) {
   return Math.round(probability * 1000);
 }
 
-// Which risk band a score falls in, using the same bands as the Results
-// gauge: 0–350 low, 351–650 medium, 651–1000 high.
-// Returns "low", "medium" or "high".
-export function riskBandFromScore(score) {
-  if (score <= 350) {
-    return "low";
-  }
-
-  if (score <= 650) {
-    return "medium";
-  }
-
-  return "high";
-}
-
 // "2026-08-14T10:00:00Z" -> "August 2026"
 export function formatMonthYear(isoDate) {
   return new Date(isoDate).toLocaleDateString("en-AU", {

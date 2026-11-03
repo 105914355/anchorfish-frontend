@@ -87,7 +87,7 @@ function ResultsPage({ result }) {
       <div className="results__body">
         <div className="results__score-column">
           <section className="score-card" aria-label="Risk score">
-            <RiskGauge score={score} />
+            <RiskGauge score={score} threshold={result.threshold} />
             <p className={`verdict-chip verdict-chip--${result.risk_band}`}>
               <risk.Icon />
               {risk.label}
