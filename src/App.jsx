@@ -4,12 +4,14 @@ import Navbar from "./components/Navbar.jsx";
 import AboutPage from "./pages/AboutPage.jsx";
 import HelpPage from "./pages/HelpPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
+import ResultsPage from "./pages/ResultsPage.jsx";
 import "./App.css";
 
 const pages = {
   home: HomePage,
   about: AboutPage,
   help: HelpPage,
+  results: ResultsPage,
 };
 
 function getCurrentPage() {
