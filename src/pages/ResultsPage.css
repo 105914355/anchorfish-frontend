@@ -1,0 +1,518 @@
+/* Results: Figma "Results" (16:218) and "Results · Example open" (71:539). */
+
+.results {
+  flex: 1;
+  width: 100%;
+  max-width: 1440px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin: 0 auto;
+  padding: 32px 48px;
+}
+
+/* Header: title, time, Check another link */
+.results__header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Headline medium */
+.results__title {
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 36px;
+}
+
+/* Body medium, takes the spare space so the button sits on the right */
+.results__time {
+  flex: 1;
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.25px;
+}
+
+/* Two columns: 400px score column, details fill the rest */
+.results__body {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.results__score-column {
+  width: 400px;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.results__details {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Score card */
+.score-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32px;
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container);
+  text-align: center;
+}
+
+.gauge {
+  position: relative;
+  width: 320px;
+  max-width: 100%;
+}
+
+.gauge__arcs {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.gauge__arc {
+  fill: none;
+  stroke-width: 16;
+  stroke-linecap: round;
+}
+
+.gauge__arc--low {
+  stroke: var(--hibp-safe);
+}
+
+.gauge__arc--medium {
+  stroke: var(--hibp-caution);
+}
+
+.gauge__arc--high {
+  stroke: var(--md-sys-color-error);
+}
+
+.gauge__marker {
+  fill: var(--md-sys-color-on-surface);
+  stroke: var(--md-sys-color-surface-container);
+  stroke-width: 5;
+}
+
+.gauge__score {
+  position: absolute;
+  top: 72px;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+}
+
+.gauge__number {
+  color: var(--md-sys-color-on-surface);
+  font-size: 52px;
+  line-height: 60px;
+}
+
+.gauge__out-of {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.25px;
+}
+
+/* Verdict chip: 8px corners, Label large, icon + text */
+.verdict-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 20px 0 0;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+}
+
+.verdict-chip svg {
+  width: 18px;
+  height: 18px;
+}
+
+.verdict-chip--low {
+  color: var(--hibp-on-safe-container);
+  background: var(--hibp-safe-container);
+}
+
+.verdict-chip--medium {
+  color: var(--hibp-on-caution-container);
+  background: var(--hibp-caution-container);
+}
+
+.verdict-chip--high {
+  color: var(--md-sys-color-on-error-container);
+  background: var(--md-sys-color-error-container);
+}
+
+/* Body medium */
+.score-card__advice {
+  max-width: 300px;
+  margin: 16px 0 24px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.25px;
+}
+
+/* Body small */
+.score-card__scale {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+}
+
+/* Link card */
+.link-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container);
+}
+
+/* Label large */
+.link-card__title {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+}
+
+/* Roboto Mono so look-alike characters (0/o, 1/l) are visible */
+.link-card__url {
+  margin: 0;
+  padding-top: 8px;
+  color: var(--md-sys-color-on-surface);
+  font-family: "Roboto Mono", monospace;
+  font-size: 17px;
+  line-height: 30px;
+  overflow-wrap: anywhere;
+}
+
+/* Body small */
+.link-card__hint,
+.results__note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+}
+
+.link-card__hint svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+/* "Less reliable" note from the backend's warnings */
+.results__note {
+  padding: 12px 16px;
+  border-radius: 12px;
+  color: var(--hibp-on-caution-container);
+  background: var(--hibp-caution-container);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.25px;
+}
+
+.results__note svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+/* Reasons list */
+.reasons {
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container);
+}
+
+.reasons__empty {
+  margin: 0;
+  padding: 24px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.reason + .reason {
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.reason--open {
+  background: var(--md-sys-color-surface-container-high);
+}
+
+.reason__header {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.reason__header:hover {
+  background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+}
+
+.reason__header:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: -3px;
+}
+
+/* 32px tertiary-container circle */
+.reason__number {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--md-sys-color-on-tertiary-container);
+  background: var(--md-sys-color-tertiary-container);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.reason__text {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Title medium */
+.reason__title {
+  color: var(--md-sys-color-on-surface);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: 0.15px;
+}
+
+/* Body medium */
+.reason__description {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.25px;
+}
+
+.reason__chevron {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: var(--md-sys-color-on-surface-variant);
+  transition: transform 150ms ease;
+}
+
+.reason__chevron svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* Chevron flips up when the reason is open */
+.reason--open .reason__chevron {
+  transform: rotate(180deg);
+}
+
+/* Lines up with the title: 24px padding + 32px circle + 16px gap */
+.reason__panel {
+  padding: 4px 24px 16px 72px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.25px;
+}
+
+/* "Other phishing links with ..." (Title small) */
+.examples__title {
+  margin: 0 0 10px;
+  color: var(--md-sys-color-on-surface);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+}
+
+.examples {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One example row: surface-container, 8px corners */
+.example {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--md-sys-color-surface-container);
+}
+
+/* Plain text, never a link. Mono so look-alike characters show. */
+.example__url {
+  min-width: 0;
+  flex: 1;
+  color: var(--md-sys-color-on-surface);
+  font-family: "Roboto Mono", monospace;
+  font-size: 14px;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+
+.example__part {
+  padding: 0 3px;
+  border-radius: 4px;
+  color: var(--md-sys-color-on-tertiary-container);
+  background: var(--md-sys-color-tertiary-container);
+}
+
+/* Body small */
+.example__note {
+  flex: 0 0 auto;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+}
+
+.examples__safety {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+}
+
+.examples__safety svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reason__chevron {
+    transition: none;
+  }
+}
+
+/* Phones and narrow windows: one column */
+@media (max-width: 900px) {
+  .results {
+    padding: 24px 16px;
+  }
+
+  .results__header {
+    flex-wrap: wrap;
+  }
+
+  .results__body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .results__score-column {
+    width: 100%;
+  }
+}
+
+/* URL highlights: tertiary-container, 4px corners, numbered badge */
+.url-highlight {
+  position: relative;
+  display: inline-block;
+  margin: 0;
+  padding: 0 3px;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  color: var(--md-sys-color-on-tertiary-container);
+  background: var(--md-sys-color-tertiary-container);
+  font: inherit;
+  line-height: 22px;
+  cursor: pointer;
+}
+
+.url-highlight:hover {
+  background: color-mix(
+    in srgb,
+    var(--md-sys-color-on-tertiary-container) 8%,
+    var(--md-sys-color-tertiary-container)
+  );
+}
+
+.url-highlight:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+/* Selected: 2px tertiary outline */
+.url-highlight--selected {
+  border-color: var(--md-sys-color-tertiary);
+}
+
+/* 18px tertiary circle at the top right of the highlight */
+.url-highlight__badge {
+  position: absolute;
+  top: -12px;
+  right: -10px;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--md-sys-color-on-tertiary);
+  background: var(--md-sys-color-tertiary);
+  font-family: "Roboto Flex", Roboto, Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}

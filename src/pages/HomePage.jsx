@@ -2,12 +2,12 @@ import { useState } from "react";
 import {
   AddIcon,
   ArrowIcon,
-  ChartIcon,
   ChevronDownIcon,
   LockIcon,
   ShieldIcon,
 } from "../components/Icons.jsx";
 import Button from "../components/Button.jsx";
+import ChartCard from "../components/ChartCard.jsx";
 import IconButton from "../components/IconButton.jsx";
 import TextField from "../components/TextField.jsx";
 import "./HomePage.css";
@@ -41,20 +41,6 @@ const charts = [
     placeholder: "Placeholder: Cluster scatter plot (k-means) from the notebook",
   },
 ];
-
-function ChartCard({ title, description, placeholder }) {
-  return (
-    <article className="chart-card">
-      <h3 className="chart-card__title">{title}</h3>
-      <p className="chart-card__description">{description}</p>
-      <div className="chart-area">
-        <ChartIcon />
-        <p className="chart-area__label">Interactive chart</p>
-        <p className="chart-area__placeholder">{placeholder}</p>
-      </div>
-    </article>
-  );
-}
 
 function HomePage() {
   const [url, setUrl] = useState("");
