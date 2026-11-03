@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { api, friendlyMessage } from "../api.js";
 import BatchCheckingDialog from "../components/BatchCheckingDialog.jsx";
-import { mockBatchProbability } from "../mockData.js";
 import {
   ArrowIcon,
   ChevronDownIcon,
@@ -47,9 +47,17 @@ const charts = [
   },
 ];
 
+// progress; batch per chunk
+const BATCH_CHUNK_SIZE = 10;
+
+function goTo(page) {
+  window.location.hash = page;
+}
+
 // user: the logged-in user, or null (passed down from App).
+// onResult(result): gives App the CheckResult for the Results page
 // onBatchDone(batch): gives App the finished batch for the Batch results page.
-function HomePage({ user = null, onBatchDone }) {
+function HomePage({ user = null, onResult, onBatchDone }) {
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
   // "idle", "checking" (processing card), "no-result" or "timeout"
@@ -60,54 +68,93 @@ function HomePage({ user = null, onBatchDone }) {
   const [batchJob, setBatchJob] = useState(null);
   const [isCheckingOpen, setIsCheckingOpen] = useState(false);
 
+  const isCheckingOpenRef = useRef(false);
+  const checkControllerRef = useRef(null);
+
+  useEffect(() => () => checkControllerRef.current?.abort(), []);
+
+  function setCheckingOpen(open) {
+    isCheckingOpenRef.current = open;
+    setIsCheckingOpen(open);
+  }
+
+  function showSnackbar(message, action = null) {
+    setSnackbarAction(action);
+    setSnackbarMessage(message);
+  }
+
   // Called with the link read from a QR code (design-handoff.md section 6).
   function handleQrLink(link) {
     setUrl(link);
     setError("");
     setStatus("idle");
-    setSnackbarAction(null);
-    setSnackbarMessage("Link found in your QR code. Check it's the one you expected.");
+    showSnackbar("Link found in your QR code. Check it's the one you expected.");
   }
 
-  function startBatch(links, fileName) {
+  // Checks the links in chunks\
+  async function startBatch(links, fileName) {
     setBatchJob({ fileName, links, checked: 0 });
-    setIsCheckingOpen(true);
+    setCheckingOpen(true);
+
+    let results = [];
+    try {
+      for (let start = 0; start < links.length; start += BATCH_CHUNK_SIZE) {
+        const chunk = links.slice(start, start + BATCH_CHUNK_SIZE);
+        const chunkResults = await api.checkBatch(chunk);
+        results = [...results, ...chunkResults];
+        const checked = results.length;
+        setBatchJob((job) => (job ? { ...job, checked } : job));
+      }
+    } catch (error) {
+      console.error("Batch check failed", error);
+      setBatchJob(null);
+      setCheckingOpen(false);
+      showSnackbar(`We couldn't check your links. ${friendlyMessage(error)}`);
+      return;
+    }
+
+    onBatchDone({ fileName, results });
+    setBatchJob(null);
+    if (isCheckingOpenRef.current) {
+      setCheckingOpen(false);
+      goTo("batch");
+    } else {
+      showSnackbar("Your batch results are ready.", { label: "View", onAction: () => goTo("batch") });
+    }
   }
 
-  // Pretend checking: one link every 90 ms. During integration this becomes
-  // the real POST /api/check/batch request.
-  useEffect(() => {
-    if (!batchJob) return;
-    const timer = setTimeout(() => {
-      const checked = batchJob.checked + 1;
-      if (checked < batchJob.links.length) {
-        setBatchJob({ ...batchJob, checked });
-        return;
-      }
-      // Done: hand the results to App, then show them (or tell the user).
-      onBatchDone({
-        fileName: batchJob.fileName,
-        results: batchJob.links.map((link) => ({
-          url: link,
-          probability: mockBatchProbability(link),
-        })),
-      });
-      setBatchJob(null);
-      if (isCheckingOpen) {
-        setIsCheckingOpen(false);
-        window.location.hash = "batch";
+  async function runCheck(link) {
+    checkControllerRef.current?.abort();
+    const controller = new AbortController();
+    checkControllerRef.current = controller;
+    setStatus("checking");
+
+    try {
+      const result = await api.check(link, { signal: controller.signal });
+      onResult(result);
+      goTo("results");
+    } catch (error) {
+      if (error.kind === "aborted") return; // cancelled on purpose
+      console.error("Check failed", error);
+      if (error.kind === "timeout") {
+        setStatus("timeout");
+      } else if (error.kind === "network" || error.status >= 500) {
+        goTo("cant-load");
+      } else if (error.status === 422) {
+        setStatus("no-result"); // the backend couldn't score this link
       } else {
-        setSnackbarAction({
-          label: "View",
-          onAction: () => {
-            window.location.hash = "batch";
-          },
-        });
-        setSnackbarMessage("Your batch results are ready.");
+        setStatus("idle");
+        setError(friendlyMessage(error));
       }
-    }, 90);
-    return () => clearTimeout(timer);
-  }, [batchJob, isCheckingOpen, onBatchDone]);
+    } finally {
+      if (checkControllerRef.current === controller) checkControllerRef.current = null;
+    }
+  }
+
+  function cancelCheck() {
+    checkControllerRef.current?.abort();
+    setStatus("idle");
+  }
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -118,22 +165,13 @@ function HomePage({ user = null, onBatchDone }) {
       return;
     }
     setError("");
-    
-    if (trimmedUrl.includes("noresult")) {
-      setStatus("no-result");
-    } else if (trimmedUrl.includes("timeout")) {
-      setStatus("timeout");
-    } else if (trimmedUrl.includes("cantload")) {
-      window.location.hash = "cant-load";
-    } else {
-      setStatus("checking");
-    }
+    runCheck(trimmedUrl);
   }
 
   if (status === "timeout") {
     return (
       <TimeoutPage
-        onTryAgain={() => setStatus("checking")}
+        onTryAgain={() => runCheck(url.trim())}
         onCheckDifferent={() => {
           setUrl("");
           setStatus("idle");
@@ -146,7 +184,7 @@ function HomePage({ user = null, onBatchDone }) {
     return (
       <main className="home">
         <section className="hero">
-          <ProcessingCard url={url.trim()} onCancel={() => setStatus("idle")} />
+          <ProcessingCard url={url.trim()} onCancel={cancelCheck} />
         </section>
       </main>
     );
@@ -258,7 +296,7 @@ function HomePage({ user = null, onBatchDone }) {
           open={isCheckingOpen}
           checked={batchJob.checked}
           total={batchJob.links.length}
-          onClose={() => setIsCheckingOpen(false)}
+          onClose={() => setCheckingOpen(false)}
         />
       )}
     </main>
