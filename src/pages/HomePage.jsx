@@ -9,6 +9,7 @@ import Button from "../components/Button.jsx";
 import ChartCard from "../components/ChartCard.jsx";
 import NoResultCard from "../components/NoResultCard.jsx";
 import ProcessingCard from "../components/ProcessingCard.jsx";
+import Snackbar from "../components/Snackbar.jsx";
 import TimeoutPage from "./TimeoutPage.jsx";
 import TextField from "../components/TextField.jsx";
 import UploadButton from "../components/UploadButton.jsx";
@@ -49,6 +50,15 @@ function HomePage() {
   const [error, setError] = useState("");
   // "idle", "checking" (processing card), "no-result" or "timeout"
   const [status, setStatus] = useState("idle");
+  const [snackbarMessage, setSnackbarMessage] = useState("");
+
+  // Called with the link read from a QR code (design-handoff.md section 6).
+  function handleQrLink(link) {
+    setUrl(link);
+    setError("");
+    setStatus("idle");
+    setSnackbarMessage("Link found in your QR code. Check it's the one you expected.");
+  }
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -121,7 +131,7 @@ function HomePage() {
               setError("");
               setStatus("idle");
             }}
-            leading={<UploadButton isLoggedIn={false} />}
+            leading={<UploadButton isLoggedIn={false} onQrLink={handleQrLink} />}
             action={
               <Button type="submit" size="inline" icon={<ArrowIcon />} iconPosition="end">
                 Check link
@@ -175,6 +185,13 @@ function HomePage() {
           </div>
         </div>
       </section>
+
+      {snackbarMessage && (
+        <Snackbar
+          message={snackbarMessage}
+          onDismiss={() => setSnackbarMessage("")}
+        />
+      )}
     </main>
   );
 }

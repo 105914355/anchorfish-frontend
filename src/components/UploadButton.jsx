@@ -6,7 +6,8 @@ import UploadMenu from "./UploadMenu.jsx";
 
 // The + button inside the URL field, and the upload menu it opens.
 // It never uploads directly; it always opens the menu first.
-function UploadButton({ isLoggedIn = false }) {
+// onQrLink(link) is called with the link read from a QR code.
+function UploadButton({ isLoggedIn = false, onQrLink }) {
   const menuId = useId();
   const plusRef = useRef(null); // the + button, so focus can come back to it
   const [isOpen, setIsOpen] = useState(false);
@@ -58,7 +59,14 @@ function UploadButton({ isLoggedIn = false }) {
           onClose={closeMenu}
         />
       )}
-      <QrDialog open={isQrOpen} onClose={closeQrDialog} />
+      <QrDialog
+        open={isQrOpen}
+        onClose={closeQrDialog}
+        onLink={(link) => {
+          closeQrDialog();
+          onQrLink(link);
+        }}
+      />
     </span>
   );
 }

@@ -1,0 +1,54 @@
+/* Snackbar: up to 560px, inverse-surface, 4px corners, level 3 shadow,
+   bottom centre just above the footer */
+.snackbar {
+  position: fixed;
+  bottom: 76px;
+  left: 50%;
+  z-index: 30;
+  width: max-content;
+  max-width: min(560px, calc(100vw - 32px));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 4px 16px;
+  border-radius: 4px;
+  color: var(--md-sys-color-inverse-on-surface);
+  background: var(--md-sys-color-inverse-surface);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.3),
+    0 4px 8px 3px rgba(0, 0, 0, 0.15);
+  transform: translateX(-50%);
+}
+
+/* Body medium */
+.snackbar__message {
+  margin: 10px 0;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.25px;
+}
+
+/* Text action in inverse-primary, Label large */
+.snackbar__action {
+  flex: 0 0 auto;
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--md-sys-color-inverse-primary);
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+  cursor: pointer;
+}
+
+.snackbar__action:hover {
+  background: color-mix(in srgb, var(--md-sys-color-inverse-primary) 8%, transparent);
+}
+
+.snackbar__action:focus-visible {
+  outline: 3px solid var(--md-sys-color-inverse-primary);
+  outline-offset: 2px;
+}
