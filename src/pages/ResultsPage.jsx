@@ -43,6 +43,7 @@ function ResultsPage() {
   const risk = riskStyles[result.risk_band];
   const reasons = getReasons(result.features);
   const urlPieces = splitUrl(result.url, reasons);
+  const usesHttp = result.url.toLowerCase().startsWith("http://");
 
   // Which reason is open (its number), or null when none is.
   const [openNumber, setOpenNumber] = useState(null);
@@ -118,6 +119,17 @@ function ResultsPage() {
               Select a highlighted part or a reason below to learn more.
             </p>
           </section>
+
+          {usesHttp && (
+            <p className="results__tip">
+              <WarningIcon />
+              <span>
+                <strong>No secure connection.</strong> This link uses http, not
+                https, so anything you type can be read in transit. This
+                doesn’t change the score.
+              </span>
+            </p>
+          )}
 
           {result.warnings.map((warning) => (
             <p className="results__note" key={warning}>
