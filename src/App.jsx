@@ -17,11 +17,20 @@ function getCurrentPage() {
   return Object.hasOwn(pages, page) ? page : "home";
 }
 
+function getInitialTheme() {
+  const saved = localStorage.getItem("theme");
+  if (saved === "light" || saved === "dark") {
+    return saved;
+  }
+
+    return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+}
+
 function App() {
   const [currentPage, setCurrentPage] = useState(getCurrentPage);
   const Page = pages[currentPage];
 
-  const [currentTheme, setCurrentTheme] = useState("dark");
+  const [currentTheme, setCurrentTheme] = useState(getInitialTheme);
 
   function toggleTheme() {
     setCurrentTheme(currentTheme === "light" ? "dark" : "light");
