@@ -45,7 +45,8 @@ const charts = [
   },
 ];
 
-function HomePage() {
+// user: the logged-in user, or null (passed down from App).
+function HomePage({ user = null }) {
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
   // "idle", "checking" (processing card), "no-result" or "timeout"
@@ -131,7 +132,7 @@ function HomePage() {
               setError("");
               setStatus("idle");
             }}
-            leading={<UploadButton isLoggedIn={false} onQrLink={handleQrLink} />}
+            leading={<UploadButton isLoggedIn={user !== null} onQrLink={handleQrLink} />}
             action={
               <Button type="submit" size="inline" icon={<ArrowIcon />} iconPosition="end">
                 Check link
