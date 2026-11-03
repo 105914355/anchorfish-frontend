@@ -1,9 +1,11 @@
 import anchorfishLogo from "../assets/Anchorfish.svg";
 import { SunIcon, MoonIcon } from "../components/Icons.jsx";
+import Avatar from "./Avatar.jsx";
 
 const navItems = ["home", "about", "help"];
 
-function Navbar({ activePage, onToggleTheme, currentTheme }) {
+// user: the logged-in user, or null when logged out.
+function Navbar({ activePage, onToggleTheme, currentTheme, user }) {
   return (
     <header className="top-bar">
       <a className="brand" href="#home" aria-label="Have I Been Phished home">
@@ -29,9 +31,21 @@ function Navbar({ activePage, onToggleTheme, currentTheme }) {
           ))}
         </nav>
         <span className="top-bar-divider login-divider" aria-hidden="true" />
-        <a className="login-button" href="#login">
-          Log in
-        </a>
+        {/* Logged in: the avatar links to Account. Logged out: Log in. */}
+        {user ? (
+          <a
+            className="avatar-link"
+            href="#account"
+            aria-label="Your account"
+            aria-current={activePage === "account" ? "page" : undefined}
+          >
+            <Avatar />
+          </a>
+        ) : (
+          <a className="login-button" href="#login">
+            Log in
+          </a>
+        )}
       </div>
     </header>
   );

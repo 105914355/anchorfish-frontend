@@ -27,14 +27,14 @@ function getInitialTheme() {
     return saved;
   }
 
-    return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
 }
 
 function App() {
   const [currentPage, setCurrentPage] = useState(getCurrentPage);
   const Page = pages[currentPage];
-
   const [currentTheme, setCurrentTheme] = useState(getInitialTheme);
+  const [user, setUser] = useState(null);
 
   function toggleTheme() {
     setCurrentTheme(currentTheme === "light" ? "dark" : "light");
@@ -44,6 +44,14 @@ function App() {
     document.documentElement.dataset.theme = currentTheme;
     localStorage.setItem("theme", currentTheme);
   }, [currentTheme]);
+
+  function logIn(newUser) {
+    setUser(newUser);
+  }
+
+  function logOut() {
+    setUser(null);
+  }
 
   useEffect(() => {
     function updatePage() {
@@ -56,8 +64,8 @@ function App() {
 
   return (
     <div className="app-shell">
-      <Navbar activePage={currentPage} onToggleTheme={toggleTheme} currentTheme={currentTheme} />
-      <Page />
+      <Navbar activePage={currentPage} onToggleTheme={toggleTheme} currentTheme={currentTheme} user={user} />
+      <Page user={user} onLogIn={logIn} onLogOut={logOut} />
       <Footer />
     </div>
   );

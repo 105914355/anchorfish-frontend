@@ -79,3 +79,11 @@ export const mockExamples = {
     { url: "https://harbourbank.top/invoice.scr", note: ".scr program" },
   ],
 };
+
+// A fake logged-in user, shaped like the backend's /api/me response (UserInfo).
+export const mockUser = {
+  id: 1,
+  username: "sienna_v",
+  role: "user",
+  created_at: "2026-08-14T10:00:00Z",
+};
