@@ -3,8 +3,8 @@ import Button from "./Button.jsx";
 import { LinkIcon, LoadingShapeIcon } from "./Icons.jsx";
 import "./ProcessingCard.css";
 
-// How long the fake check takes. The wave fills the bar over the same time.
-const FAKE_WAIT_MS = 2000;
+// How long the wave takes to fill the bar. Only visual
+const FILL_MS = 2000;
 
 // A wavy line for the progress indicator: a sine wave 4px high, every 20px.
 function wavePath(fromX, toX) {
@@ -25,15 +25,6 @@ function ProcessingCard({ url, onCancel }) {
     titleRef.current?.focus();
   }, []);
 
-  // Fake wait: after 2 seconds, show the (mock) results.
-  // During integration this is replaced by the real request to the backend.
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      window.location.hash = "results";
-    }, FAKE_WAIT_MS);
-    return () => clearTimeout(timer);
-  }, []);
-
   return (
     <section className="processing-card" aria-live="polite">
       <span className="processing-card__loader">
@@ -50,7 +41,7 @@ function ProcessingCard({ url, onCancel }) {
         className="wavy-progress"
         role="progressbar"
         aria-label="Checking this link"
-        style={{ "--fill-duration": `${FAKE_WAIT_MS}ms` }}
+        style={{ "--fill-duration": `${FILL_MS}ms` }}
       >
         <svg viewBox="0 0 464 16" aria-hidden="true">
           <defs>
