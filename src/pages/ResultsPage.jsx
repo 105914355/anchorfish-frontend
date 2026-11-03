@@ -9,7 +9,7 @@ import {
   TouchIcon,
   WarningIcon,
 } from "../components/Icons.jsx";
-import { mockExamples, mockResult } from "../mockData.js";
+import { mockExamples } from "../mockData.js";
 import { getReasons, warningMessages } from "../reasons.js";
 import { splitUrl } from "../highlights.js";
 import "./ResultsPage.css";
@@ -37,16 +37,31 @@ const riskStyles = {
   },
 };
 
-function ResultsPage() {
-  const result = mockResult; // replaced by the real API response during integration
+function goHome() {
+  window.location.hash = "home";
+}
+
+// result: the CheckResult from POST /api/check
+function ResultsPage({ result }) {
+  const [openNumber, setOpenNumber] = useState(null);
+
+  if (!result) {
+    return (
+      <main className="results results--empty">
+        <h1 className="results__title">No results yet</h1>
+        <p className="results__time">Check a link on Home to see its results here.</p>
+        <Button variant="tonal" onClick={goHome}>
+          Go to home
+        </Button>
+      </main>
+    );
+  }
+
   const score = Math.round(result.probability * 1000);
   const risk = riskStyles[result.risk_band];
   const reasons = getReasons(result.features);
   const urlPieces = splitUrl(result.url, reasons);
   const usesHttp = result.url.toLowerCase().startsWith("http://");
-
-  // Which reason is open (its number), or null when none is.
-  const [openNumber, setOpenNumber] = useState(null);
 
   // Called when a highlight or a reason header is selected.
   function selectReason(number) {

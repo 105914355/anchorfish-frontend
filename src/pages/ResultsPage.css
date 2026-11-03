@@ -543,3 +543,11 @@
 .results__tip strong {
   font-weight: 500;
 }
+
+/* #results opened before any check */
+.results--empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
