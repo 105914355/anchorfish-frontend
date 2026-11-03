@@ -28,31 +28,18 @@
   padding-left: 16px;
 }
 
-/* Focused: 2px primary. Padding shrinks by 1px so nothing moves. */
+/* Focused: 2px primary. The border stays 1px and an inset shadow adds the
+   second pixel, so the size and padding never change and nothing shifts. */
 .text-field__box:focus-within {
-  padding-right: 7px;
-  padding-left: 7px;
-  border: 2px solid var(--md-sys-color-primary);
+  border-color: var(--md-sys-color-primary);
+  box-shadow: inset 0 0 0 1px var(--md-sys-color-primary);
 }
 
-.text-field__box:not(:has(.text-field__leading)):focus-within {
-  padding-left: 15px;
-}
-
-/* Error: 2px error, whether focused or not */
+/* Error: 2px error, whether focused or not (same trick) */
 .text-field--error .text-field__box,
 .text-field--error .text-field__box:focus-within {
   border-color: var(--md-sys-color-error);
-  border-width: 2px;
-  padding-right: 7px;
-}
-
-.text-field--error .text-field__box:has(.text-field__leading) {
-  padding-left: 7px;
-}
-
-.text-field--error .text-field__box:not(:has(.text-field__leading)) {
-  padding-left: 15px;
+  box-shadow: inset 0 0 0 1px var(--md-sys-color-error);
 }
 
 .text-field__label {
@@ -68,8 +55,6 @@
 }
 
 .text-field__box:focus-within .text-field__label {
-  top: -10px;
-  left: 6px;
   color: var(--md-sys-color-primary);
 }
 
