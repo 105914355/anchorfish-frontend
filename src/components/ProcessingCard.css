@@ -1,0 +1,167 @@
+/* Progress card: 560px, surface-container, 24px corners */
+.processing-card {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 48px;
+  border-radius: 24px;
+  background: var(--md-sys-color-surface-container);
+  text-align: center;
+}
+
+/* M3 Expressive loading shape, 52px, spins */
+.processing-card__loader {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  color: var(--md-sys-color-primary);
+  animation: loader-spin 1.6s linear infinite;
+}
+
+.processing-card__loader svg {
+  width: 46px;
+  height: 46px;
+}
+
+@keyframes loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Headline small */
+.processing-card__title {
+  margin: 24px 0 12px;
+  color: var(--md-sys-color-on-surface);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 32px;
+}
+
+.processing-card__title:focus {
+  outline: none;
+}
+
+/* The link in an outlined chip, mono, cut off with … when too long */
+.link-chip {
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 8px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.link-chip svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+.link-chip__text {
+  overflow: hidden;
+  font-family: "Roboto Mono", monospace;
+  font-size: 13px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Wavy progress indicator: 464px, wave in primary, flat track after it */
+.wavy-progress {
+  width: 100%;
+  max-width: 464px;
+  margin: 28px 0 24px;
+}
+
+.wavy-progress svg {
+  display: block;
+  width: 100%;
+  height: 16px;
+}
+
+/* The wave fills from left to right over the check, then stays full */
+.wavy-progress__wave-mask {
+  transform-origin: 0 0;
+  animation: wave-fill var(--fill-duration) ease-out forwards;
+}
+
+@keyframes wave-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* The flat track shrinks ahead of the wave, keeping an 8px gap */
+.wavy-progress__track-mask {
+  animation: track-shrink var(--fill-duration) ease-out forwards;
+}
+
+@keyframes track-shrink {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(464px);
+  }
+}
+
+.wavy-progress__wave {
+  fill: none;
+  stroke: var(--md-sys-color-primary);
+  stroke-width: 4;
+  stroke-linecap: round;
+  animation: wave-move 0.6s linear infinite;
+}
+
+.wavy-progress__track {
+  stroke: var(--md-sys-color-surface-container-highest);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+/* Ripple: slide by one wave length so the loop is seamless */
+@keyframes wave-move {
+  from {
+    transform: translateX(-20px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .processing-card__loader,
+  .wavy-progress__wave {
+    animation: none;
+  }
+
+  /* No sliding fill: jump straight to a half-filled bar */
+  .wavy-progress__wave-mask,
+  .wavy-progress__track-mask {
+    animation: none;
+  }
+
+  .wavy-progress__wave-mask {
+    transform: scaleX(0.5);
+  }
+
+  .wavy-progress__track-mask {
+    transform: translateX(232px);
+  }
+}
+
+@media (max-width: 600px) {
+  .processing-card {
+    padding: 32px 20px;
+  }
+}

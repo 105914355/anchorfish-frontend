@@ -58,7 +58,13 @@ function ResultsPage() {
       <header className="results__header">
         <h1 className="results__title">Results</h1>
         <p className="results__time">Checked just now</p>
-        <Button variant="tonal" icon={<RefreshIcon />}>
+        <Button
+          variant="tonal"
+          icon={<RefreshIcon />}
+          onClick={() => {
+            window.location.hash = "home";
+          }}
+        >
           Check another link
         </Button>
       </header>
