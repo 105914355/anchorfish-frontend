@@ -83,7 +83,52 @@ export const mockExamples = {
 // A fake logged-in user, shaped like the backend's /api/me response (UserInfo).
 export const mockUser = {
   id: 1,
-  username: "sienna_v",
+  username: "anchorfish_user",
   role: "user",
   created_at: "2026-08-14T10:00:00Z",
 };
+
+// Fake checked-links history, shaped like the backend's /api/history
+// (a list of HistoryItem), newest first. All addresses are fictional.
+export const mockHistory = [
+  {
+    id: 5,
+    url: "http://harb0urbank-secure.login-verify.co/account/update",
+    probability: 0.75,
+    label: "phishing",
+    model_name: "final_hgb",
+    created_at: "2026-10-26T11:42:00Z",
+  },
+  {
+    id: 4,
+    url: "https://parcel-redelivery-fee.info/track?id=4471",
+    probability: 0.82,
+    label: "phishing",
+    model_name: "final_hgb",
+    created_at: "2026-10-24T19:05:00Z",
+  },
+  {
+    id: 3,
+    url: "https://myuni-portal.edu.au.sso-check.net/login",
+    probability: 0.61,
+    label: "phishing",
+    model_name: "final_hgb",
+    created_at: "2026-10-22T09:31:00Z",
+  },
+  {
+    id: 2,
+    url: "https://www.harbourbank.com.au/",
+    probability: 0.045,
+    label: "legitimate",
+    model_name: "final_hgb",
+    created_at: "2026-10-20T14:17:00Z",
+  },
+  {
+    id: 1,
+    url: "https://docs.anchorfish.example/getting-started",
+    probability: 0.03,
+    label: "legitimate",
+    model_name: "final_hgb",
+    created_at: "2026-10-18T21:50:00Z",
+  },
+];
