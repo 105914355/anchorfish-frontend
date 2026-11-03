@@ -52,7 +52,7 @@ function App() {
 
   return (
     <div className="app-shell">
-      <Navbar activePage={currentPage} onToggleTheme={toggleTheme} />
+      <Navbar activePage={currentPage} onToggleTheme={toggleTheme} currentTheme={currentTheme} />
       <Page />
       <Footer />
     </div>
