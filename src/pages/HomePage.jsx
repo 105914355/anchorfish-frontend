@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-  AddIcon,
   ArrowIcon,
   ChevronDownIcon,
   LockIcon,
@@ -8,11 +7,11 @@ import {
 } from "../components/Icons.jsx";
 import Button from "../components/Button.jsx";
 import ChartCard from "../components/ChartCard.jsx";
-import IconButton from "../components/IconButton.jsx";
 import NoResultCard from "../components/NoResultCard.jsx";
 import ProcessingCard from "../components/ProcessingCard.jsx";
 import TimeoutPage from "./TimeoutPage.jsx";
 import TextField from "../components/TextField.jsx";
+import UploadButton from "../components/UploadButton.jsx";
 import "./HomePage.css";
 
 // The four chart cards in the data section.
@@ -122,17 +121,7 @@ function HomePage() {
               setError("");
               setStatus("idle");
             }}
-            leading={
-              <IconButton
-                label="Upload a QR code"
-                variant="tonal"
-                showTooltip
-                aria-haspopup="menu"
-                aria-expanded="false"
-              >
-                <AddIcon />
-              </IconButton>
-            }
+            leading={<UploadButton isLoggedIn={false} />}
             action={
               <Button type="submit" size="inline" icon={<ArrowIcon />} iconPosition="end">
                 Check link
