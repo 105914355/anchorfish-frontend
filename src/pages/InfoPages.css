@@ -1,0 +1,197 @@
+/* About (15:205) and Help (15:254): a 900px column, 48px from the top */
+.info-page {
+  flex: 1;
+  width: 100%;
+  max-width: 996px; /* 900px content + 48px each side */
+  margin: 0 auto;
+  padding: 48px 48px 64px;
+}
+
+/* Headline medium */
+.info-page__title {
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 36px;
+}
+
+/* About: Body large intro, 640px */
+.info-page__intro {
+  max-width: 640px;
+  margin: 12px 0 32px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0.5px;
+}
+
+/* About: three cards in a row */
+.info-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+/* Card: surface-container, 12px corners, 24px padding */
+.info-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 24px;
+  border-radius: 12px;
+  background: var(--md-sys-color-surface-container);
+}
+
+.info-card svg {
+  width: 24px;
+  height: 24px;
+  margin-bottom: 8px;
+  color: var(--md-sys-color-primary);
+}
+
+/* Title medium */
+.info-card__title {
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: 0.15px;
+}
+
+/* Body medium */
+.info-card__text {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.25px;
+}
+
+/* Help: FAQ list, surface-container-low, 16px corners */
+.faq {
+  overflow: hidden;
+  margin-top: 24px;
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container-low);
+}
+
+.faq__item + .faq__item {
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+
+/* The open item gets surface-container */
+.faq__item[open] {
+  background: var(--md-sys-color-surface-container);
+}
+
+/* The question row: Title medium + chevron */
+.faq__question {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+  color: var(--md-sys-color-on-surface);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: 0.15px;
+  list-style: none;
+  cursor: pointer;
+}
+
+/* Hide the browser's own triangle */
+.faq__question::-webkit-details-marker {
+  display: none;
+}
+
+.faq__question:hover {
+  background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+}
+
+.faq__question:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: -3px;
+}
+
+.faq__question-text {
+  flex: 1;
+}
+
+.faq__chevron {
+  display: inline-flex;
+  color: var(--md-sys-color-on-surface-variant);
+  transition: transform 150ms ease;
+}
+
+.faq__chevron svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* Chevron flips up when open */
+.faq__item[open] .faq__chevron {
+  transform: rotate(180deg);
+}
+
+/* When open, the question row ends 8px above the answer (Figma's gap), so
+   the hover highlight stops cleanly between the question and the answer. */
+.faq__item[open] .faq__question {
+  padding-bottom: 8px;
+}
+
+/* Body medium answer, under the question */
+.faq__answer {
+  margin: 0;
+  padding: 0 24px 20px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.25px;
+}
+
+/* "Still stuck? Email ..." */
+.info-contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 20px 0 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.25px;
+}
+
+.info-contact svg {
+  width: 18px;
+  height: 18px;
+}
+
+.info-contact a {
+  color: var(--md-sys-color-primary);
+}
+
+.info-contact a:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq__chevron {
+    transition: none;
+  }
+}
+
+@media (max-width: 800px) {
+  .info-page {
+    padding: 32px 16px 48px;
+  }
+
+  .info-cards {
+    grid-template-columns: 1fr;
+  }
+}
