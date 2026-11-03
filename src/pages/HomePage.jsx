@@ -5,6 +5,7 @@ import {
   PlusIcon,
   ShieldIcon,
 } from "../components/Icons.jsx";
+import Button from "../components/Button.jsx";
 
 function HomePage() {
   const [url, setUrl] = useState("");
@@ -49,10 +50,9 @@ function HomePage() {
               setMessage("");
             }}
           />
-          <button type="submit" className="check-button">
-            <span>Check link</span>
-            <ArrowIcon />
-          </button>
+          <Button type="submit" size="inline" icon={<ArrowIcon />} iconPosition="end">
+            Check link
+          </Button>
         </form>
 
         <p className="url-example">

@@ -1,0 +1,144 @@
+/* Button: Figma "Button/Filled · Medium / Small / Inline", "Button/Tonal", "Button/Text".
+   Class names: .button + one variant class + one size class. */
+
+.button {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 999px; /* full pill */
+  background: transparent;
+  font-family: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* ---------- Variants (colours) ---------- */
+
+.button--filled {
+  color: var(--md-sys-color-on-primary);
+  background: var(--md-sys-color-primary);
+}
+
+.button--tonal {
+  color: var(--md-sys-color-on-secondary-container);
+  background: var(--md-sys-color-secondary-container);
+}
+
+.button--text {
+  color: var(--md-sys-color-primary);
+}
+
+/* ---------- Sizes ---------- */
+
+/* Medium: 56px, Title medium */
+.button--medium {
+  height: 56px;
+  padding: 0 24px;
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0.15px;
+}
+
+/* Small: 40px, Label large. A leading icon makes the left side 16px. */
+.button--small {
+  height: 40px;
+  padding: 0 24px;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+}
+
+.button--small:has(> svg:first-child) {
+  padding-left: 16px;
+}
+
+/* Inline: 40px but Title medium text, used inside the URL field. */
+.button--inline {
+  height: 40px;
+  padding: 0 20px;
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0.15px;
+}
+
+.button--inline:has(> svg:last-child) {
+  padding-right: 16px;
+}
+
+/* Text buttons are narrower: 12px each side whatever the size. */
+.button--text {
+  padding-right: 12px;
+  padding-left: 12px;
+}
+
+/* ---------- Icons ---------- */
+
+.button svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+.button--medium svg,
+.button--inline svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Line icons (like ArrowIcon) have no fill, so draw their stroke. */
+.button svg path:not([fill]) {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+/* ---------- States (design-handoff.md section 3) ---------- */
+
+/* State layer: an overlay in the content colour. */
+.button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+
+.button:hover::before {
+  opacity: 0.08;
+}
+
+.button:focus-visible::before,
+.button:active::before {
+  opacity: 0.1;
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+.button:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.button:disabled::before {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button::before {
+    transition: none;
+  }
+}
