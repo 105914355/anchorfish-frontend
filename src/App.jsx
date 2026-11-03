@@ -6,6 +6,8 @@ import HelpPage from "./pages/HelpPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import ResultsPage from "./pages/ResultsPage.jsx";
 import CantLoadPage from "./pages/CantLoadPage.jsx";
+import LoginPage from "./pages/LoginPage.jsx";
+import SignupPage from "./pages/SignupPage.jsx";
 import "./App.css";
 
 const pages = {
@@ -14,6 +16,8 @@ const pages = {
   help: HelpPage,
   results: ResultsPage,
   "cant-load": CantLoadPage,
+  login: LoginPage,
+  signup: SignupPage,
 };
 
 function getCurrentPage() {
