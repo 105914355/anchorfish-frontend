@@ -6,6 +6,7 @@ import HelpPage from "./pages/HelpPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import ResultsPage from "./pages/ResultsPage.jsx";
 import AccountPage from "./pages/AccountPage.jsx";
+import BatchResultsPage from "./pages/BatchResultsPage.jsx";
 import CantLoadPage from "./pages/CantLoadPage.jsx";
 import "./App.css";
 
@@ -15,6 +16,7 @@ const pages = {
   help: HelpPage,
   results: ResultsPage,
   account: AccountPage,
+  batch: BatchResultsPage,
   "cant-load": CantLoadPage,
 };
 
@@ -37,6 +39,8 @@ function App() {
   const Page = pages[currentPage];
   const [currentTheme, setCurrentTheme] = useState(getInitialTheme);
   const [user, setUser] = useState(null);
+  // The last finished batch, shown on #batch: { fileName, results } or null
+  const [batch, setBatch] = useState(null);
 
   function toggleTheme() {
     setCurrentTheme(currentTheme === "light" ? "dark" : "light");
@@ -67,7 +71,13 @@ function App() {
   return (
     <div className="app-shell">
       <Navbar activePage={currentPage} onToggleTheme={toggleTheme} currentTheme={currentTheme} user={user} />
-      <Page user={user} onLogIn={logIn} onLogOut={logOut} />
+      <Page
+        user={user}
+        onLogIn={logIn}
+        onLogOut={logOut}
+        batch={batch}
+        onBatchDone={setBatch}
+      />
       <Footer />
     </div>
   );

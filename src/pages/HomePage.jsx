@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import BatchCheckingDialog from "../components/BatchCheckingDialog.jsx";
+import { mockBatchProbability } from "../mockData.js";
 import {
   ArrowIcon,
   ChevronDownIcon,
@@ -46,20 +48,66 @@ const charts = [
 ];
 
 // user: the logged-in user, or null (passed down from App).
-function HomePage({ user = null }) {
+// onBatchDone(batch): gives App the finished batch for the Batch results page.
+function HomePage({ user = null, onBatchDone }) {
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
   // "idle", "checking" (processing card), "no-result" or "timeout"
   const [status, setStatus] = useState("idle");
   const [snackbarMessage, setSnackbarMessage] = useState("");
+  const [snackbarAction, setSnackbarAction] = useState(null); // { label, onAction } or null
+  // The batch being checked: { fileName, links, checked } or null
+  const [batchJob, setBatchJob] = useState(null);
+  const [isCheckingOpen, setIsCheckingOpen] = useState(false);
 
   // Called with the link read from a QR code (design-handoff.md section 6).
   function handleQrLink(link) {
     setUrl(link);
     setError("");
     setStatus("idle");
+    setSnackbarAction(null);
     setSnackbarMessage("Link found in your QR code. Check it's the one you expected.");
   }
+
+  function startBatch(links, fileName) {
+    setBatchJob({ fileName, links, checked: 0 });
+    setIsCheckingOpen(true);
+  }
+
+  // Pretend checking: one link every 90 ms. During integration this becomes
+  // the real POST /api/check/batch request.
+  useEffect(() => {
+    if (!batchJob) return;
+    const timer = setTimeout(() => {
+      const checked = batchJob.checked + 1;
+      if (checked < batchJob.links.length) {
+        setBatchJob({ ...batchJob, checked });
+        return;
+      }
+      // Done: hand the results to App, then show them (or tell the user).
+      onBatchDone({
+        fileName: batchJob.fileName,
+        results: batchJob.links.map((link) => ({
+          url: link,
+          probability: mockBatchProbability(link),
+        })),
+      });
+      setBatchJob(null);
+      if (isCheckingOpen) {
+        setIsCheckingOpen(false);
+        window.location.hash = "batch";
+      } else {
+        setSnackbarAction({
+          label: "View",
+          onAction: () => {
+            window.location.hash = "batch";
+          },
+        });
+        setSnackbarMessage("Your batch results are ready.");
+      }
+    }, 90);
+    return () => clearTimeout(timer);
+  }, [batchJob, isCheckingOpen, onBatchDone]);
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -132,7 +180,13 @@ function HomePage({ user = null }) {
               setError("");
               setStatus("idle");
             }}
-            leading={<UploadButton isLoggedIn={user !== null} onQrLink={handleQrLink} />}
+            leading={
+              <UploadButton
+                isLoggedIn={user !== null}
+                onQrLink={handleQrLink}
+                onBatchStart={startBatch}
+              />
+            }
             action={
               <Button type="submit" size="inline" icon={<ArrowIcon />} iconPosition="end">
                 Check link
@@ -190,7 +244,21 @@ function HomePage({ user = null }) {
       {snackbarMessage && (
         <Snackbar
           message={snackbarMessage}
-          onDismiss={() => setSnackbarMessage("")}
+          actionLabel={snackbarAction?.label}
+          onAction={snackbarAction?.onAction}
+          onDismiss={() => {
+            setSnackbarMessage("");
+            setSnackbarAction(null);
+          }}
+        />
+      )}
+
+      {batchJob && (
+        <BatchCheckingDialog
+          open={isCheckingOpen}
+          checked={batchJob.checked}
+          total={batchJob.links.length}
+          onClose={() => setIsCheckingOpen(false)}
         />
       )}
     </main>

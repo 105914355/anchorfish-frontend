@@ -1,0 +1,159 @@
+import { useState } from "react";
+import Button from "../components/Button.jsx";
+import {
+  CheckCircleIcon,
+  ChevronRightIcon,
+  InfoIcon,
+  RefreshIcon,
+  WarningIcon,
+} from "../components/Icons.jsx";
+import RiskChip from "../components/RiskChip.jsx";
+import { riskBandFromScore, toScore } from "../format.js";
+import "./AccountPage.css"; // reuses the .history table styles
+import "./BatchResultsPage.css";
+
+const ROWS_BEFORE_SHOW_ALL = 6;
+
+// The filter chips (Figma 87:1068). "all" shows everything.
+const filters = [
+  { id: "all", Icon: CheckCircleIcon },
+  { id: "high", label: "high risk", Icon: WarningIcon },
+  { id: "medium", label: "medium risk", Icon: InfoIcon },
+  { id: "low", label: "low risk", Icon: CheckCircleIcon },
+];
+
+function goHome() {
+  window.location.hash = "home";
+}
+
+// batch: { fileName, results: [{ url, probability }] } from App, or null.
+function BatchResultsPage({ batch }) {
+  const [activeFilter, setActiveFilter] = useState("all");
+  const [showAll, setShowAll] = useState(false);
+
+  if (!batch) {
+    return (
+      <main className="batch-results batch-results--empty">
+        <h1 className="batch-results__title">No batch results yet</h1>
+        <p className="batch-results__meta">
+          Upload a list of links from the + button on Home to check them all at once.
+        </p>
+        <Button variant="tonal" onClick={goHome}>
+          Go to home
+        </Button>
+      </main>
+    );
+  }
+
+  // Every result with its score and band, riskiest first.
+  const rows = batch.results
+    .map((result) => {
+      const score = toScore(result.probability);
+      return { ...result, score, band: riskBandFromScore(score) };
+    })
+    .sort((a, b) => b.score - a.score);
+
+  const counts = {
+    all: rows.length,
+    high: rows.filter((row) => row.band === "high").length,
+    medium: rows.filter((row) => row.band === "medium").length,
+    low: rows.filter((row) => row.band === "low").length,
+  };
+
+  const filteredRows = activeFilter === "all" ? rows : rows.filter((row) => row.band === activeFilter);
+
+  const visibleRows = showAll ? filteredRows : filteredRows.slice(0, ROWS_BEFORE_SHOW_ALL);
+
+  return (
+    <main className="batch-results">
+      <header className="batch-results__header">
+        <div className="batch-results__heading">
+          <h1 className="batch-results__title">Batch results</h1>
+          <p className="batch-results__meta">
+            {batch.fileName} · {rows.length} {rows.length === 1 ? "link" : "links"} · Checked
+            just now
+          </p>
+        </div>
+        <Button variant="tonal" icon={<RefreshIcon />} onClick={goHome}>
+          Check another list
+        </Button>
+      </header>
+
+      <div className="batch-filters" role="group" aria-label="Filter by risk">
+        {filters.map(({ id, label, Icon }) => {
+          const isSelected = activeFilter === id;
+          const text = id === "all" ? `All · ${counts.all}` : `${counts[id]} ${label}`;
+          return (
+            <button
+              key={id}
+              type="button"
+              className={`batch-filter batch-filter--${id}${isSelected ? " batch-filter--selected" : ""}`}
+              aria-pressed={isSelected}
+              onClick={() => {
+                setActiveFilter(id);
+                setShowAll(false);
+              }}
+            >
+              <Icon />
+              {text}
+            </button>
+          );
+        })}
+      </div>
+
+      <table className="history" aria-label="Batch results, riskiest first">
+        <thead>
+          <tr>
+            <th scope="col">Link</th>
+            <th scope="col" className="history__result">Result</th>
+            <th scope="col" className="history__score" aria-sort="descending">
+              Score ↓
+            </th>
+            <th scope="col" className="history__chevron">
+              <span className="visually-hidden">Open</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {visibleRows.map((row) => (
+            <tr key={row.url}>
+              <td className="history__link">
+                <a className="history__open" href="#results">
+                  {row.url}
+                </a>
+              </td>
+              <td className="history__result">
+                <RiskChip band={row.band} />
+              </td>
+              <td className="history__score">{row.score}</td>
+              <td className="history__chevron">
+                <ChevronRightIcon />
+              </td>
+            </tr>
+          ))}
+          {visibleRows.length === 0 && (
+            <tr>
+              <td colSpan={4} className="batch-results__none">
+                No links in this group.
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+
+      <div className="batch-results__footer">
+        <p>
+          Showing {visibleRows.length} of {filteredRows.length} · Riskiest first · Select a
+          row to see its full results
+        </p>
+        {!showAll && filteredRows.length > ROWS_BEFORE_SHOW_ALL && (
+          <Button variant="text" onClick={() => setShowAll(true)}>
+            Show all {filteredRows.length}
+          </Button>
+        )}
+      </div>
+    </main>
+  );
+}
+
+export default BatchResultsPage;

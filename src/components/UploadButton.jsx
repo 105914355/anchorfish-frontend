@@ -8,7 +8,8 @@ import UploadMenu from "./UploadMenu.jsx";
 // The + button inside the URL field, and the upload menu it opens.
 // It never uploads directly; it always opens the menu first.
 // onQrLink(link) is called with the link read from a QR code.
-function UploadButton({ isLoggedIn = false, onQrLink }) {
+// onBatchStart(links, fileName) is called when a list is ready to check.
+function UploadButton({ isLoggedIn = false, onQrLink, onBatchStart }) {
   const menuId = useId();
   const plusRef = useRef(null); // the + button, so focus can come back to it
   const [isOpen, setIsOpen] = useState(false);
@@ -84,8 +85,10 @@ function UploadButton({ isLoggedIn = false, onQrLink }) {
         <BatchDialog
           open={isBatchOpen}
           onClose={closeBatchDialog}
-          // The "Checking 12 of 48…" step comes next; for now it just closes.
-          onStart={closeBatchDialog}
+          onStart={(links, fileName) => {
+            closeBatchDialog();
+            onBatchStart(links, fileName);
+          }}
         />
       )}
     </span>

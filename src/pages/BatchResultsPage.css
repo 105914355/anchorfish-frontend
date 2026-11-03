@@ -1,0 +1,163 @@
+/* Batch results (87:1068): a 1100px column, 32px from the top */
+.batch-results {
+  flex: 1;
+  width: 100%;
+  max-width: 1196px; /* 1100px content + 48px each side */
+  margin: 0 auto;
+  padding: 32px 48px 64px;
+}
+
+.batch-results--empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.batch-results__header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.batch-results__heading {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Headline medium */
+.batch-results__title {
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 36px;
+}
+
+/* Body medium */
+.batch-results__meta {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.25px;
+}
+
+/* Filter chips: 8px corners, risk colours, selected one is secondary-container */
+.batch-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.batch-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 6px 12px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+}
+
+.batch-filter svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
+.batch-filter--all {
+  color: var(--md-sys-color-on-surface-variant);
+  background: var(--md-sys-color-surface-container-high);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+}
+
+.batch-filter--high {
+  color: var(--md-sys-color-on-error-container);
+  background: var(--md-sys-color-error-container);
+}
+
+.batch-filter--medium {
+  color: var(--hibp-on-caution-container);
+  background: var(--hibp-caution-container);
+}
+
+.batch-filter--low {
+  color: var(--hibp-on-safe-container);
+  background: var(--hibp-safe-container);
+}
+
+/* Selected: "All" becomes secondary-container; a risk chip gets an outline,
+   so the choice isn't shown by colour alone (aria-pressed tells screen readers) */
+.batch-filter--all.batch-filter--selected {
+  color: var(--md-sys-color-on-secondary-container);
+  background: var(--md-sys-color-secondary-container);
+}
+
+.batch-filter--selected:not(.batch-filter--all) {
+  border-color: var(--md-sys-color-on-surface);
+}
+
+.batch-filter:hover {
+  filter: brightness(1.08);
+}
+
+.batch-filter:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+.batch-results__none {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* Footer under the table */
+.batch-results__footer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 52px;
+  margin-top: -1px;
+  padding: 6px 12px 6px 24px;
+  border-radius: 0 0 16px 16px;
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-low);
+}
+
+.batch-results__footer p {
+  flex: 1;
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+}
+
+/* Join the table and footer into one card */
+.batch-results .history {
+  border-radius: 16px 16px 0 0;
+}
+
+@media (max-width: 760px) {
+  .batch-results {
+    padding: 24px 16px 48px;
+  }
+
+  .batch-results__header {
+    flex-wrap: wrap;
+  }
+}
