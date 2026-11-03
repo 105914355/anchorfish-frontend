@@ -53,17 +53,7 @@ export function LockIcon() {
   );
 }
 
-export function PersonIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        fill="currentColor"
-        d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Z"
-      />
-    </svg>
-  );
-}
-
+// Password "show" eye (Luke). Pairs with VisibilityOffIcon below.
 export function VisibilityIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
