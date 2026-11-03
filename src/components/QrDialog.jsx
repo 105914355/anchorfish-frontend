@@ -2,29 +2,42 @@ import { useState } from "react";
 import Button from "./Button.jsx";
 import Dialog from "./Dialog.jsx";
 import DropZone from "./DropZone.jsx";
-import { checkQrFile } from "../qrFile.js";
+import { checkQrFile, readQrLink } from "../qrFile.js";
 
 // Figma "QR upload" (85:1024 to 85:1145).
 // Pasting an image (Ctrl+V) while the dialog is open works too.
-function QrDialog({ open, onClose }) {
+// onLink(link) is called with the decoded link when reading succeeds.
+function QrDialog({ open, onClose, onLink }) {
   const [status, setStatus] = useState("idle"); // "idle" | "reading" | "error"
   const [errorMessage, setErrorMessage] = useState("");
 
-  // Check the file first. If it's fine, read it (the next step adds reading).
-  function handleFile(file) {
+  function showError(message) {
+    setErrorMessage(message);
+    setStatus("error");
+  }
+
+  // Check the file, then read the QR code inside it.
+  async function handleFile(file) {
     const message = checkQrFile(file);
     if (message !== "") {
-      setErrorMessage(message);
-      setStatus("error");
+      showError(message);
       return;
     }
     setErrorMessage("");
     setStatus("reading");
+
+    const result = await readQrLink(file);
+    if (result.error) {
+      showError(result.error);
+      return;
+    }
+    setStatus("idle");
+    onLink(result.link);
   }
 
   function handlePaste(event) {
     const file = [...event.clipboardData.files][0];
-    if (file) handleFile(file);
+    if (file && status !== "reading") handleFile(file);
   }
 
   function handleClose() {
