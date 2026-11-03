@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { api, ApiError, friendlyMessage } from "../api.js";
 import anchorfishLogo from "../assets/Anchorfish.svg";
 import Button from "./Button.jsx";
 import Dialog from "./Dialog.jsx";
@@ -12,7 +13,25 @@ import {
 import TextField from "./TextField.jsx";
 import "./AuthDialog.css";
 
-function AuthDialog({ mode }) {
+// backend's rules (credentials schema from back)
+const USERNAME_PATTERN = "[A-Za-z0-9_]{3,32}";
+const PASSWORD_MIN_LENGTH = 12;
+
+function authErrorMessage(error, isSignup) {
+  if (error instanceof ApiError && error.kind === "http") {
+    if (!isSignup && error.status === 401) return "That username and password don’t match.";
+    if (isSignup && error.status === 409) return "That username is taken. Try another one.";
+    if (error.status === 422) {
+      const field = error.details[0]?.field ?? "";
+      if (field.endsWith("username")) return "Usernames are 3–32 letters, numbers or underscores.";
+      if (field.endsWith("password")) return `Passwords need at least ${PASSWORD_MIN_LENGTH} characters.`;
+    }
+  }
+  return friendlyMessage(error);
+}
+
+// mode: "login" or "signup". onLogIn(user) is called once signed in.
+function AuthDialog({ mode, onLogIn }) {
   const isSignup = mode === "signup";
   const title = isSignup ? "Create an account" : "Log in";
   const description = isSignup
@@ -20,14 +39,27 @@ function AuthDialog({ mode }) {
     : "Log in to see the links you’ve checked before.";
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [notice, setNotice] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
-    setNotice(
-      isSignup
-        ? "Account creation isn’t connected yet."
-        : "Account sign-in isn’t connected yet.",
-    );
+    if (isSubmitting) return;
+    const form = new FormData(event.currentTarget);
+    const username = String(form.get("username") ?? "").trim();
+    const password = String(form.get("password") ?? "");
+
+    setIsSubmitting(true);
+    setNotice(isSignup ? "Creating your account..." : "Logging in...");
+    try {
+      if (isSignup) await api.register(username, password);
+      const user = await api.logIn(username, password);
+      onLogIn(user);
+      window.location.hash = "account";
+    } catch (error) {
+      console.error(isSignup ? "Sign-up failed" : "Login failed", error);
+      setNotice(authErrorMessage(error, isSignup));
+      setIsSubmitting(false);
+    }
   }
 
   function closeDialog() {
@@ -69,8 +101,9 @@ function AuthDialog({ mode }) {
             autoComplete="username"
             placeholder={isSignup ? "Choose a username" : ""}
             supportingText={
-              isSignup ? "This is the name shown on your account." : ""
+              isSignup ? "3–32 letters, numbers or underscores." : ""
             }
+            pattern={isSignup ? USERNAME_PATTERN : undefined}
             leading={<PersonIcon />}
             required
           />
@@ -80,7 +113,7 @@ function AuthDialog({ mode }) {
             type={passwordVisible ? "text" : "password"}
             autoComplete={isSignup ? "new-password" : "current-password"}
             placeholder={isSignup ? "••••••••" : ""}
-            supportingText={isSignup ? "At least 8 characters." : ""}
+            supportingText={isSignup ? `At least ${PASSWORD_MIN_LENGTH} characters.` : ""}
             leading={<LockIcon />}
             trailing={
               <IconButton
@@ -90,10 +123,10 @@ function AuthDialog({ mode }) {
                 {passwordVisible ? <VisibilityIcon /> : <VisibilityOffIcon />}
               </IconButton>
             }
-            minLength={isSignup ? 8 : undefined}
+            minLength={isSignup ? PASSWORD_MIN_LENGTH : undefined}
             required
           />
-          <Button type="submit" size="medium">
+          <Button type="submit" size="medium" disabled={isSubmitting}>
             {isSignup ? "Create account" : "Log in"}
           </Button>
           <p className="auth-dialog__notice" role="status" aria-live="polite">
