@@ -132,3 +132,13 @@ export const mockHistory = [
     created_at: "2026-10-18T21:50:00Z",
   },
 ];
+
+// A pretend score for a link in a batch, until the real batch endpoint is
+// connected. The same link always gets the same score, and links with
+// common phishing words lean higher, so the results look believable.
+export function mockBatchProbability(url) {
+  let hash = 0;
+  for (const char of url) hash = (hash * 31 + char.charCodeAt(0)) % 1000;
+  const bait = /login|verify|secure|account|update|0/i.test(url) ? 0.35 : 0;
+  return Math.min(0.99, hash / 1000 * 0.65 + bait);
+}

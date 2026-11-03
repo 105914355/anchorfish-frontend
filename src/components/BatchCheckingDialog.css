@@ -1,0 +1,77 @@
+/* "Checking your links": loader, wavy progress, count, note */
+.batch-checking {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0;
+  text-align: center;
+}
+
+.batch-checking__loader {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  color: var(--md-sys-color-primary);
+  animation: batch-spin 1.6s linear infinite;
+}
+
+.batch-checking__loader svg {
+  width: 36px;
+  height: 36px;
+}
+
+@keyframes batch-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.batch-checking__bar {
+  width: 100%;
+}
+
+.batch-checking__bar svg {
+  display: block;
+  width: 100%;
+  height: 16px;
+}
+
+.batch-checking__wave {
+  fill: none;
+  stroke: var(--md-sys-color-primary);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.batch-checking__track {
+  stroke: var(--md-sys-color-surface-container-highest);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+/* Title medium */
+.batch-checking__count {
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: 0.15px;
+}
+
+/* Body small */
+.batch-checking__note {
+  margin: -8px 0 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .batch-checking__loader {
+    animation: none;
+  }
+}
