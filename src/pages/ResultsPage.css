@@ -516,3 +516,30 @@
   font-weight: 600;
   line-height: 1;
 }
+
+/* Safety tip checked by the frontend (http), separate from the model's reasons */
+.results__tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  color: var(--md-sys-color-on-surface);
+  background: var(--md-sys-color-surface-container-high);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.25px;
+}
+
+.results__tip svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: var(--md-sys-color-error);
+}
+
+.results__tip strong {
+  font-weight: 500;
+}
