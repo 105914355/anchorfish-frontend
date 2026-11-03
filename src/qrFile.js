@@ -1,6 +1,7 @@
 // Rules and messages for QR code uploads (design-handoff.md section 6).
 
 import jsQR from "jsqr";
+import { looksLikeLink } from "./links.js";
 
 export const MAX_QR_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
 export const QR_FILE_TYPES = ["image/png", "image/jpeg"];
@@ -31,15 +32,6 @@ export function checkQrFile(file) {
 // Big photos are shrunk to this many pixels on the longest side before
 // reading. It's plenty for a QR code and keeps reading fast.
 const MAX_READ_SIDE = 1600;
-
-// Does the QR's text look like a web link? Same idea as the Home field:
-// no spaces and a dot. Other kinds of QR content (wifi, email, phone) have
-// a scheme like "WIFI:" or "mailto:", so only http(s) schemes are allowed.
-function looksLikeLink(text) {
-  if (text === "" || /\s/.test(text) || !text.includes(".")) return false;
-  const scheme = text.match(/^([a-z][a-z0-9+.-]*):(?!\d)/i);
-  return !scheme || ["http", "https"].includes(scheme[1].toLowerCase());
-}
 
 // Draws the image onto a hidden canvas so its pixels can be read.
 async function drawImage(file) {
