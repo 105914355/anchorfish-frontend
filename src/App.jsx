@@ -8,6 +8,8 @@ import ResultsPage from "./pages/ResultsPage.jsx";
 import AccountPage from "./pages/AccountPage.jsx";
 import BatchResultsPage from "./pages/BatchResultsPage.jsx";
 import CantLoadPage from "./pages/CantLoadPage.jsx";
+import LoginPage from "./pages/LoginPage.jsx";
+import SignupPage from "./pages/SignupPage.jsx";
 import "./App.css";
 
 const pages = {
@@ -18,6 +20,8 @@ const pages = {
   account: AccountPage,
   batch: BatchResultsPage,
   "cant-load": CantLoadPage,
+  login: LoginPage,
+  signup: SignupPage,
 };
 
 function getCurrentPage() {

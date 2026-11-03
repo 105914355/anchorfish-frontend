@@ -53,6 +53,28 @@ export function LockIcon() {
   );
 }
 
+export function PersonIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Z"
+      />
+    </svg>
+  );
+}
+
+export function VisibilityIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M12 5c-5.45 0-9.36 4.12-10.7 6.05a1.6 1.6 0 0 0 0 1.9C2.64 14.88 6.55 19 12 19s9.36-4.12 10.7-6.05a1.6 1.6 0 0 0 0-1.9C21.36 9.12 17.45 5 12 5Zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9Zm0-2a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"
+      />
+    </svg>
+  );
+}
+
 // Material Symbols Rounded "add", from src/assets/Add.svg.
 export function AddIcon() {
   return (
