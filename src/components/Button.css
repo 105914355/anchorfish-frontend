@@ -18,7 +18,7 @@
   cursor: pointer;
 }
 
-/* ---------- Variants (colours) ---------- */
+/* Variants (colours) */
 
 .button--filled {
   color: var(--md-sys-color-on-primary);
@@ -34,7 +34,7 @@
   color: var(--md-sys-color-primary);
 }
 
-/* ---------- Sizes ---------- */
+/* Sizes */
 
 /* Medium: 56px, Title medium */
 .button--medium {
@@ -77,7 +77,7 @@
   padding-left: 12px;
 }
 
-/* ---------- Icons ---------- */
+/* Icons */
 
 .button svg {
   width: 18px;
@@ -100,7 +100,7 @@
   stroke-width: 1.5;
 }
 
-/* ---------- States (design-handoff.md section 3) ---------- */
+/* States (design-handoff.md section 3) */
 
 /* State layer: an overlay in the content colour. */
 .button::before {

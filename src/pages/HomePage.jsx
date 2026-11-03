@@ -1,24 +1,28 @@
 import { useState } from "react";
 import {
+  AddIcon,
   ArrowIcon,
   LockIcon,
-  PlusIcon,
   ShieldIcon,
 } from "../components/Icons.jsx";
 import Button from "../components/Button.jsx";
+import IconButton from "../components/IconButton.jsx";
+import TextField from "../components/TextField.jsx";
 
 function HomePage() {
   const [url, setUrl] = useState("");
   const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
 
   function handleSubmit(event) {
     event.preventDefault();
     const trimmedUrl = url.trim();
 
-    if (!trimmedUrl) {
-      setMessage("Please paste a URL first.");
+    if (trimmedUrl === "" || trimmedUrl.includes(" ") || !trimmedUrl.includes(".")) {
+      setError("Please enter a full link, like example.com or https://example.com");
       return;
     }
+    setError("");
 
     setMessage(`Link entered: ${trimmedUrl}`);
   }
@@ -33,31 +37,41 @@ function HomePage() {
           phishing.
         </p>
 
-        <form className="link-form" onSubmit={handleSubmit}>
-          <span className="input-icon">
-            <PlusIcon />
-          </span>
-          <input
-            type="text"
+        <form className="url-form" onSubmit={handleSubmit} noValidate>
+          <TextField
+            label="Website URL"
+            supportingText="Paste a full link. For example, https://example.com"
+            error={error}
+            type="url"
             name="url"
             placeholder="Paste a link to check"
-            aria-label="Paste a link to check"
             autoComplete="url"
             spellCheck="false"
             value={url}
             onChange={(event) => {
               setUrl(event.target.value);
               setMessage("");
+              setError("");
             }}
+            leading={
+              <IconButton
+                label="Upload a QR code"
+                variant="tonal"
+                showTooltip
+                aria-haspopup="menu"
+                aria-expanded="false"
+              >
+                <AddIcon />
+              </IconButton>
+            }
+            action={
+              <Button type="submit" size="inline" icon={<ArrowIcon />} iconPosition="end">
+                Check link
+              </Button>
+            }
           />
-          <Button type="submit" size="inline" icon={<ArrowIcon />} iconPosition="end">
-            Check link
-          </Button>
         </form>
 
-        <p className="url-example">
-          Paste the full link, for example: https://example.com
-        </p>
         <p className="privacy-note">
           <LockIcon />
           <span>We check the link without opening it.</span>

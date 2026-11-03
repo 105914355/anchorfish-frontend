@@ -1,0 +1,92 @@
+/* Icon button: Figma "Icon button/Add" (tonal) and the theme toggle (standard).
+   Tooltip: Figma "Tooltip/Plain". */
+
+.icon-button-wrap {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.icon-button {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--md-sys-color-on-surface-variant);
+  background: transparent;
+  cursor: pointer;
+}
+
+.icon-button--tonal {
+  color: var(--md-sys-color-on-secondary-container);
+  background: var(--md-sys-color-secondary-container);
+}
+
+.icon-button svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* State layer and focus ring, same rules as Button.css */
+.icon-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+
+.icon-button:hover::before {
+  opacity: 0.08;
+}
+
+.icon-button:focus-visible::before,
+.icon-button:active::before {
+  opacity: 0.1;
+}
+
+.icon-button:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+/* Tooltip: below the button, shown on hover AND keyboard focus */
+.tooltip {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  z-index: 10;
+  padding: 4px 8px;
+  border-radius: 4px;
+  color: var(--md-sys-color-inverse-on-surface);
+  background: var(--md-sys-color-inverse-surface);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-50%);
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+
+.icon-button-wrap:hover .tooltip,
+.icon-button-wrap:focus-within .tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-button::before,
+  .tooltip {
+    transition: none;
+  }
+}
