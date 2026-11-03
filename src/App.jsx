@@ -29,6 +29,7 @@ function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = currentTheme;
+    localStorage.setItem("theme", currentTheme);
   }, [currentTheme]);
 
   useEffect(() => {
