@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { api, getToken, setUnauthorizedHandler } from "./api.js";
 import Footer from "./components/Footer.jsx";
 import Navbar from "./components/Navbar.jsx";
 import AboutPage from "./pages/AboutPage.jsx";
@@ -45,6 +46,8 @@ function App() {
   const [user, setUser] = useState(null);
   // The last finished batch, shown on #batch: { fileName, results } or null
   const [batch, setBatch] = useState(null);
+  // The last single check (CheckResult from POST /api/check), shown on #results
+  const [result, setResult] = useState(null);
 
   function toggleTheme() {
     setCurrentTheme(currentTheme === "light" ? "dark" : "light");
@@ -60,8 +63,29 @@ function App() {
   }
 
   function logOut() {
+    api.logOut();
     setUser(null);
   }
+
+  // Stay signed in across reloads, and sign out if the token stops
+  useEffect(() => {
+    setUnauthorizedHandler(() => setUser(null));
+    if (!getToken()) return undefined;
+
+    let cancelled = false;
+    api
+      .me()
+      .then((me) => {
+        if (!cancelled) setUser(me);
+      })
+      .catch((error) => {
+        console.warn("Couldn't restore the saved session", error); // A 401 already cleared the token
+      });
+    return () => {
+      cancelled = true;
+      setUnauthorizedHandler(null);
+    };
+  }, []);
 
   useEffect(() => {
     function updatePage() {
@@ -81,6 +105,8 @@ function App() {
         onLogOut={logOut}
         batch={batch}
         onBatchDone={setBatch}
+        result={result}
+        onResult={setResult}
       />
       <Footer />
     </div>
