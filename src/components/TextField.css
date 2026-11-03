@@ -1,0 +1,140 @@
+/* Outlined text field: Figma "Text field/Outlined" (Default / Focused / Error). */
+
+.text-field {
+  /* The label sits on the border, so its background must match whatever the
+     field is placed on. Override this on cards: --text-field-label-bg: ... */
+  --text-field-label-bg: var(--md-sys-color-surface);
+
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  text-align: left;
+}
+
+.text-field__box {
+  position: relative;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px;
+  border: 1px solid var(--md-sys-color-outline);
+  border-radius: 4px;
+}
+
+/* No leading button/icon: the text starts 16px in */
+.text-field__box:not(:has(.text-field__leading)) {
+  padding-left: 16px;
+}
+
+/* Focused: 2px primary. Padding shrinks by 1px so nothing moves. */
+.text-field__box:focus-within {
+  padding-right: 7px;
+  padding-left: 7px;
+  border: 2px solid var(--md-sys-color-primary);
+}
+
+.text-field__box:not(:has(.text-field__leading)):focus-within {
+  padding-left: 15px;
+}
+
+/* Error: 2px error, whether focused or not */
+.text-field--error .text-field__box,
+.text-field--error .text-field__box:focus-within {
+  border-color: var(--md-sys-color-error);
+  border-width: 2px;
+  padding-right: 7px;
+}
+
+.text-field--error .text-field__box:has(.text-field__leading) {
+  padding-left: 7px;
+}
+
+.text-field--error .text-field__box:not(:has(.text-field__leading)) {
+  padding-left: 15px;
+}
+
+.text-field__label {
+  position: absolute;
+  top: -9px;
+  left: 7px;
+  padding: 0 4px;
+  color: var(--md-sys-color-on-surface-variant);
+  background: var(--text-field-label-bg);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+}
+
+.text-field__box:focus-within .text-field__label {
+  top: -10px;
+  left: 6px;
+  color: var(--md-sys-color-primary);
+}
+
+.text-field--error .text-field__label,
+.text-field--error .text-field__box:focus-within .text-field__label {
+  color: var(--md-sys-color-error);
+}
+
+.text-field__leading {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.text-field__leading > svg {
+  width: 24px;
+  height: 24px;
+}
+
+.text-field__input {
+  min-width: 0;
+  flex: 1;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0; /* the box shows focus instead */
+  color: var(--md-sys-color-on-surface);
+  background: transparent;
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0.5px;
+}
+
+.text-field__input::placeholder {
+  color: var(--md-sys-color-on-surface-variant);
+  opacity: 1;
+}
+
+.text-field__trailing {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.text-field__error-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: var(--md-sys-color-error);
+}
+
+.text-field__trailing > svg,
+.text-field__error-icon > svg {
+  width: 24px;
+  height: 24px;
+}
+
+.text-field__supporting {
+  margin: 0;
+  padding-left: 16px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+}
+
+.text-field--error .text-field__supporting {
+  color: var(--md-sys-color-error);
+}

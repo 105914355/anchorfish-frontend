@@ -551,3 +551,9 @@
     font-size: 10px;
   }
 }
+
+/* Home URL form: 692px wide in Figma */
+.url-form {
+  width: 100%;
+  max-width: 692px;
+}
