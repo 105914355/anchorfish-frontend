@@ -1,7 +1,7 @@
 import AuthDialog from "../components/AuthDialog.jsx";
 
-function SignupPage() {
-  return <AuthDialog mode="signup" />;
+function SignupPage({ onLogIn }) {
+  return <AuthDialog mode="signup" onLogIn={onLogIn} />;
 }
 
 export default SignupPage;

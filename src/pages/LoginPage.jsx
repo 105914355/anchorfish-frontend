@@ -1,7 +1,7 @@
 import AuthDialog from "../components/AuthDialog.jsx";
 
-function LoginPage() {
-  return <AuthDialog mode="login" />;
+function LoginPage({ onLogIn }) {
+  return <AuthDialog mode="login" onLogIn={onLogIn} />;
 }
 
 export default LoginPage;
