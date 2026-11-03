@@ -9,6 +9,9 @@ import {
 import Button from "../components/Button.jsx";
 import ChartCard from "../components/ChartCard.jsx";
 import IconButton from "../components/IconButton.jsx";
+import NoResultCard from "../components/NoResultCard.jsx";
+import ProcessingCard from "../components/ProcessingCard.jsx";
+import TimeoutPage from "./TimeoutPage.jsx";
 import TextField from "../components/TextField.jsx";
 import "./HomePage.css";
 
@@ -44,8 +47,9 @@ const charts = [
 
 function HomePage() {
   const [url, setUrl] = useState("");
-  const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  // "idle", "checking" (processing card), "no-result" or "timeout"
+  const [status, setStatus] = useState("idle");
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -56,8 +60,38 @@ function HomePage() {
       return;
     }
     setError("");
+    
+    if (trimmedUrl.includes("noresult")) {
+      setStatus("no-result");
+    } else if (trimmedUrl.includes("timeout")) {
+      setStatus("timeout");
+    } else if (trimmedUrl.includes("cantload")) {
+      window.location.hash = "cant-load";
+    } else {
+      setStatus("checking");
+    }
+  }
 
-    setMessage(`Link entered: ${trimmedUrl}`);
+  if (status === "timeout") {
+    return (
+      <TimeoutPage
+        onTryAgain={() => setStatus("checking")}
+        onCheckDifferent={() => {
+          setUrl("");
+          setStatus("idle");
+        }}
+      />
+    );
+  }
+
+  if (status === "checking") {
+    return (
+      <main className="home">
+        <section className="hero">
+          <ProcessingCard url={url.trim()} onCancel={() => setStatus("idle")} />
+        </section>
+      </main>
+    );
   }
 
   return (
@@ -85,8 +119,8 @@ function HomePage() {
             value={url}
             onChange={(event) => {
               setUrl(event.target.value);
-              setMessage("");
               setError("");
+              setStatus("idle");
             }}
             leading={
               <IconButton
@@ -111,10 +145,13 @@ function HomePage() {
           <LockIcon />
           <span>We check the link without opening it.</span>
         </p>
-        {message && (
-          <p className="form-message" role="status">
-            {message}
-          </p>
+        {status === "no-result" && (
+          <NoResultCard
+            onTryAnother={() => {
+              setUrl("");
+              setStatus("idle");
+            }}
+          />
         )}
 
         <a className="scroll-cue" href="#model-learned">

@@ -1,0 +1,58 @@
+/* Result message card: surface-container-high, 16px corners, 24px padding */
+.no-result {
+  width: 100%;
+  max-width: 692px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-top: 24px;
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container-high);
+  text-align: left;
+}
+
+/* 40px error-container circle with the report icon */
+.no-result__icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--md-sys-color-on-error-container);
+  background: var(--md-sys-color-error-container);
+}
+
+.no-result__icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.no-result__text {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+/* Title medium */
+.no-result__title {
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: 0.15px;
+}
+
+/* Body medium */
+.no-result__body {
+  margin: 0 0 4px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.25px;
+}
