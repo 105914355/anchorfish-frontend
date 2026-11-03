@@ -1,0 +1,34 @@
+/* Small verdict chip: 8px corners, Label medium, 16px icon */
+.risk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.risk-chip svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
+.risk-chip--low {
+  color: var(--hibp-on-safe-container);
+  background: var(--hibp-safe-container);
+}
+
+.risk-chip--medium {
+  color: var(--hibp-on-caution-container);
+  background: var(--hibp-caution-container);
+}
+
+.risk-chip--high {
+  color: var(--md-sys-color-on-error-container);
+  background: var(--md-sys-color-error-container);
+}

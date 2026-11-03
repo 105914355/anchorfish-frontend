@@ -5,6 +5,7 @@ import AboutPage from "./pages/AboutPage.jsx";
 import HelpPage from "./pages/HelpPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import ResultsPage from "./pages/ResultsPage.jsx";
+import AccountPage from "./pages/AccountPage.jsx";
 import CantLoadPage from "./pages/CantLoadPage.jsx";
 import "./App.css";
 
@@ -13,6 +14,7 @@ const pages = {
   about: AboutPage,
   help: HelpPage,
   results: ResultsPage,
+  account: AccountPage,
   "cant-load": CantLoadPage,
 };
 
