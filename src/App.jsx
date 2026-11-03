@@ -28,6 +28,10 @@ function App() {
   }
 
   useEffect(() => {
+    document.documentElement.dataset.theme = currentTheme;
+  }, [currentTheme]);
+
+  useEffect(() => {
     function updatePage() {
       setCurrentPage(getCurrentPage());
     }
