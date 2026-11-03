@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from "react";
+import BatchDialog from "./BatchDialog.jsx";
 import IconButton from "./IconButton.jsx";
 import { AddIcon } from "./Icons.jsx";
 import QrDialog from "./QrDialog.jsx";
@@ -11,7 +12,8 @@ function UploadButton({ isLoggedIn = false, onQrLink }) {
   const menuId = useId();
   const plusRef = useRef(null); // the + button, so focus can come back to it
   const [isOpen, setIsOpen] = useState(false);
-    const [isQrOpen, setIsQrOpen] = useState(false);
+  const [isQrOpen, setIsQrOpen] = useState(false);
+  const [isBatchOpen, setIsBatchOpen] = useState(false);
   const label = isLoggedIn ? "Upload a QR code or a list of links" : "Upload a QR code";
   
   function toggleMenu() {
@@ -36,6 +38,17 @@ function UploadButton({ isLoggedIn = false, onQrLink }) {
     plusRef.current.focus();
   }
 
+  // Same pattern as the QR dialog
+  function openBatchDialog() {
+    setIsOpen(false);
+    setIsBatchOpen(true);
+  }
+
+  function closeBatchDialog() {
+    setIsBatchOpen(false);
+    plusRef.current.focus();
+  }
+
   return (
     <span className="upload-button">
       <IconButton
@@ -55,7 +68,7 @@ function UploadButton({ isLoggedIn = false, onQrLink }) {
           id={menuId}
           isLoggedIn={isLoggedIn}
           onSelectQr={openQrDialog}
-          onSelectList={() => closeMenu("select")}
+          onSelectList={openBatchDialog}
           onClose={closeMenu}
         />
       )}
@@ -67,6 +80,14 @@ function UploadButton({ isLoggedIn = false, onQrLink }) {
           onQrLink(link);
         }}
       />
+      {isLoggedIn && (
+        <BatchDialog
+          open={isBatchOpen}
+          onClose={closeBatchDialog}
+          // The "Checking 12 of 48…" step comes next; for now it just closes.
+          onStart={closeBatchDialog}
+        />
+      )}
     </span>
   );
 }

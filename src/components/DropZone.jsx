@@ -7,7 +7,9 @@ import "./DropZone.css";
 // status: "idle" | "reading" | "error". Dragging is tracked here.
 // Always has a real Choose file button; drag and drop is an extra.
 // onFile(file) is called with the chosen or dropped file.
+// icon: the picture shown in Idle and Dragging (a QR code by default).
 function DropZone({
+  icon = <QrCodeIcon />,
   status = "idle",
   errorMessage = "",
   title = "Drag a QR code image here",
@@ -80,7 +82,7 @@ function DropZone({
       {shownState === "dragging" && (
         <>
           <span className="drop-zone__icon">
-            <QrCodeIcon />
+            {icon}
           </span>
           <p className="drop-zone__title">Drop to upload</p>
           <p className="drop-zone__rules">{rules}</p>
@@ -90,7 +92,7 @@ function DropZone({
       {(shownState === "idle" || shownState === "error") && (
         <>
           <span className="drop-zone__icon">
-            {shownState === "error" ? <ErrorIcon /> : <QrCodeIcon />}
+            {shownState === "error" ? <ErrorIcon /> : icon}
           </span>
           {shownState === "error" ? (
             <p className="drop-zone__title" id={errorId} role="alert">

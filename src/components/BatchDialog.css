@@ -1,0 +1,141 @@
+/* File card: surface-container, 12px corners, upload icon, name, line count,
+   Change file */
+.batch-file {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 8px 10px 16px;
+  border-radius: 12px;
+  color: var(--md-sys-color-on-surface-variant);
+  background: var(--md-sys-color-surface-container);
+}
+
+.batch-file > svg {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+}
+
+.batch-file__name {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Title small */
+.batch-file__title {
+  overflow: hidden;
+  color: var(--md-sys-color-on-surface);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Body small */
+.batch-file__lines {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+}
+
+/* Summary lines: Body medium with a 20px icon; the first is Title medium */
+.batch-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.batch-summary li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.25px;
+}
+
+.batch-summary svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+}
+
+.batch-summary .batch-summary__ready {
+  color: var(--md-sys-color-on-surface);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: 0.15px;
+}
+
+.batch-summary__ready svg {
+  color: var(--md-sys-color-primary);
+}
+
+/* Skipped lines: surface-container, 12px corners, scrolls if long */
+.batch-skipped {
+  max-height: 180px;
+  overflow-y: auto;
+  padding: 12px 0 6px;
+  border-radius: 12px;
+  background: var(--md-sys-color-surface-container);
+}
+
+.batch-skipped__title {
+  margin: 0;
+  padding: 0 16px 6px;
+  color: var(--md-sys-color-on-surface);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+}
+
+.batch-skipped__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.batch-skipped__list li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 16px;
+}
+
+.batch-skipped__number {
+  flex: 0 0 auto;
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: "Roboto Mono", monospace;
+  font-size: 13px;
+}
+
+.batch-skipped__text {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--md-sys-color-on-surface);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.25px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Body small */
+.batch-note {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+}
