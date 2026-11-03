@@ -1,13 +1,13 @@
 import { ChevronDownIcon, MailIcon } from "../components/Icons.jsx";
 import "./InfoPages.css";
 
-// Figma "Help" (15:254). The first question's wording is from Figma, with the
-// score bands matching the Results gauge (350 / 650).
+// Figma "Help" (15:254). The score answer avoids fixed numbers because the
+// bands move with the active model's threshold.
 const faqs = [
   {
     question: "What does the risk score mean?",
     answer:
-      "It’s a number from 0 to 1000. Up to 350 shows few phishing signs, 351–650 is worth a closer look, and over 650 shows strong signs of phishing. The results page lists which parts of the link raised the score.",
+      "It’s a number from 0 to 1000. Higher means more phishing signs. The low, medium and high bands come from our model’s cut-off: above the cut-off is high risk, above half of it is medium, and the rest is low. The cut-off can change when we update the model, so the results page gauge always shows the current bands and which parts of the link raised the score.",
   },
   {
     question: "Do you open or visit the link?",
