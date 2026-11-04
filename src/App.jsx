@@ -25,9 +25,15 @@ const pages = {
   signup: SignupPage,
 };
 
+// "#results/42" -> page "results", check id 42
 function getCurrentPage() {
-  const page = window.location.hash.slice(1);
+  const page = window.location.hash.slice(1).split("/")[0];
   return Object.hasOwn(pages, page) ? page : "home";
+}
+
+function getCheckId() {
+  const id = window.location.hash.split("/")[1];
+  return /^\d+$/.test(id ?? "") ? Number(id) : null;
 }
 
 function getInitialTheme() {
@@ -41,6 +47,7 @@ function getInitialTheme() {
 
 function App() {
   const [currentPage, setCurrentPage] = useState(getCurrentPage);
+  const [checkId, setCheckId] = useState(getCheckId);
   const Page = pages[currentPage];
   const [currentTheme, setCurrentTheme] = useState(getInitialTheme);
   const [user, setUser] = useState(null);
@@ -90,6 +97,7 @@ function App() {
   useEffect(() => {
     function updatePage() {
       setCurrentPage(getCurrentPage());
+      setCheckId(getCheckId());
     }
 
     window.addEventListener("hashchange", updatePage);
@@ -107,6 +115,7 @@ function App() {
         onBatchDone={setBatch}
         result={result}
         onResult={setResult}
+        checkId={checkId}
       />
       <Footer />
     </div>

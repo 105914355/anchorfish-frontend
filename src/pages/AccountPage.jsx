@@ -117,7 +117,7 @@ function AccountPage({ user, onLogOut }) {
                 <tr key={item.id}>
                   <td className="history__link">
                     {/* The link covers the whole row (see .history__open) */}
-                    <a className="history__open" href="#results">
+                    <a className="history__open" href={`#results/${item.id}`}>
                       {item.url}
                     </a>
                   </td>

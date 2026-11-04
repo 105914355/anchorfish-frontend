@@ -14,7 +14,9 @@ import { examplesFor, featureInfo, featureTitle, getReasons, warningMessages } f
 import { splitUrl } from "../highlights.js";
 import trainingCharts from "../data/trainingCharts.json";
 import "./ResultsPage.css";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { api, friendlyMessage } from "../api.js";
+import { formatDateTime } from "../format.js";
 
 // How each backend risk_band looks: chip text, icon and advice.
 const riskStyles = {
@@ -45,9 +47,42 @@ function goHome() {
   window.location.hash = "home";
 }
 
-// result: the CheckResult from POST /api/check
-function ResultsPage({ result }) {
+// A saved check (HistoryItem) in the same shape as a CheckResult
+function fromHistory(item) {
+  return { ...item, model: item.model_name, warnings: item.warnings ?? [] };
+}
+
+// result: the CheckResult from POST /api/check, or a saved check
+// checkId: from "#results/42", a saved check to load from history
+function ResultsPage({ result, onResult, checkId }) {
   const [openNumber, setOpenNumber] = useState(null);
+  // { id, message } for the saved check that failed to load
+  const [failed, setFailed] = useState({ id: null, message: "" });
+  const loadError = failed.id === checkId ? failed.message : "";
+  const needsLoad = checkId !== null && result?.id !== checkId;
+
+  useEffect(() => {
+    if (!needsLoad) return;
+    api
+      .historyItem(checkId)
+      .then((item) => onResult(fromHistory(item)))
+      .catch((error) => {
+        console.error(`Couldn't load check ${checkId}`, error);
+        setFailed({ id: checkId, message: error.status === 401 ? "Log in to see this check." : friendlyMessage(error) });
+      });
+  }, [needsLoad, checkId, onResult]);
+
+  if (needsLoad) {
+    return (
+      <main className="results results--empty">
+        <h1 className="results__title">{loadError ? "Can’t show this check" : "Loading check…"}</h1>
+        {loadError && <p className="results__time">{loadError}</p>}
+        <Button variant="tonal" onClick={goHome}>
+          Go to home
+        </Button>
+      </main>
+    );
+  }
 
   if (!result) {
     return (
@@ -84,7 +119,9 @@ function ResultsPage({ result }) {
     <main className="results">
       <header className="results__header">
         <h1 className="results__title">Results</h1>
-        <p className="results__time">Checked just now</p>
+        <p className="results__time">
+          {result.created_at ? `Checked ${formatDateTime(result.created_at)}` : "Checked just now"}
+        </p>
         <Button
           variant="tonal"
           icon={<RefreshIcon />}
