@@ -39,9 +39,10 @@ function AuthDialog({ mode, onLogIn }) {
   const returnTo = typeof from === "string" && from.startsWith("/") && !from.startsWith("//") ? from : "/";
   const isSignup = mode === "signup";
   const title = isSignup ? "Create an account" : "Log in";
+  const reason = typeof location.state?.reason === "string" ? location.state.reason : "";
   const description = isSignup
     ? "Just a username and a password. No email needed."
-    : "Log in to see the links you’ve checked before.";
+    : reason || "Log in to see the links you’ve checked before.";
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [notice, setNotice] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
