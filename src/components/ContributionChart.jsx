@@ -47,7 +47,7 @@ function ContributionChart({ contributions, features, numberOf, selectedNumber, 
   const all = Object.entries(contributions).map(([feature, change]) => ({
     feature,
     change,
-    title: featureTitle(feature),
+    title: featureTitle(feature, features[feature]),
     value: formatFeatureValue(feature, features[feature]),
     number: numberOf[feature] ?? null,
   }));
