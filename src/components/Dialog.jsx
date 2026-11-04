@@ -1,13 +1,23 @@
 import { useEffect, useId, useRef } from "react";
+import IconButton from "./IconButton.jsx";
+import { CloseIcon } from "./Icons.jsx";
 import "./Dialog.css";
 
 // A modal dialog built on the browser's own <dialog> element.
 // showModal() gives us the scrim, keeps focus inside the dialog and makes the
-// page behind it unclickable. Esc and Cancel both call onClose.
+// page behind it unclickable. Esc, Cancel, the X and a click on the scrim
+// all call onClose.
 function Dialog({ open, title, description, onClose, children, actions, ...rest }) {
   const dialogRef = useRef(null);
   const titleId = useId();
   const descriptionId = useId();
+  const pressedScrimRef = useRef(false);
+
+  function isOnScrim(event) {
+    if (event.target !== event.currentTarget) return false;
+    const box = event.currentTarget.getBoundingClientRect();
+    return event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
+  }
 
   // Open or close the real <dialog> when `open` changes.
   useEffect(() => {
@@ -31,6 +41,13 @@ function Dialog({ open, title, description, onClose, children, actions, ...rest 
         event.preventDefault();
         onClose();
       }}
+      onPointerDown={(event) => {
+        pressedScrimRef.current = isOnScrim(event);
+      }}
+      onClick={(event) => {
+        if (pressedScrimRef.current && isOnScrim(event)) onClose();
+        pressedScrimRef.current = false;
+      }}
       {...rest}
     >
       {open && (
@@ -45,6 +62,12 @@ function Dialog({ open, title, description, onClose, children, actions, ...rest 
           )}
           {children}
           {actions && <div className="dialog__actions">{actions}</div>}
+          {/* Last in the DOM so opening the dialog focuses its content, not the X */}
+          <span className="dialog__close">
+            <IconButton label="Close" onClick={onClose}>
+              <CloseIcon />
+            </IconButton>
+          </span>
         </>
       )}
     </dialog>

@@ -1,6 +1,7 @@
 /* Dialog: 560px, surface-container-high, 28px corners, 24px padding,
    level 3 shadow, centred over a 32% scrim */
 .dialog {
+  position: relative;
   width: 560px;
   max-width: calc(100vw - 32px);
   max-height: calc(100svh - 32px);
@@ -25,9 +26,10 @@
   background: color-mix(in srgb, var(--md-sys-color-scrim, black) 32%, transparent);
 }
 
-/* Headline small */
+/* Headline small. Right padding keeps the title clear of the X. */
 .dialog__title {
   margin: 0;
+  padding-right: 40px;
   font-size: 24px;
   font-weight: 400;
   line-height: 32px;
@@ -47,4 +49,11 @@
   display: flex;
   justify-content: flex-end;
   gap: 8px;
+}
+
+/* The X in the top-right corner */
+.dialog__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
 }
