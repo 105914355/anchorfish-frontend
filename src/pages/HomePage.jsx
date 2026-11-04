@@ -12,7 +12,7 @@ import ChartCard from "../components/ChartCard.jsx";
 import ClassBalanceChart from "../components/charts/ClassBalanceChart.jsx";
 import ClusterChart from "../components/charts/ClusterChart.jsx";
 import FeatureImportanceChart from "../components/charts/FeatureImportanceChart.jsx";
-import UrlLengthChart from "../components/charts/UrlLengthChart.jsx";
+import ThresholdChart from "../components/charts/ThresholdChart.jsx";
 import "../components/charts/charts.css";
 import NoResultCard from "../components/NoResultCard.jsx";
 import ProcessingCard from "../components/ProcessingCard.jsx";
@@ -31,10 +31,10 @@ const charts = [
     Chart: ClassBalanceChart,
   },
   {
-    id: "url-length",
-    title: "Could you catch phishing by length alone?",
-    description: "Drag the line to flag long links. Bars show the share of each group at each length.",
-    Chart: UrlLengthChart,
+    id: "threshold",
+    title: "Where should the line be?",
+    description: "The model gives every link a score. Drag the line to choose how high a score gets flagged as phishing.",
+    Chart: ThresholdChart,
   },
   {
     id: "feature-importance",

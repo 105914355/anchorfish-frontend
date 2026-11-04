@@ -125,19 +125,6 @@
 .chart__stat--phishing { border-left: 4px solid var(--md-sys-color-error); padding-left: 8px; }
 .chart__stat--legitimate { border-left: 4px solid var(--md-sys-color-primary); padding-left: 8px; }
 
-/* Text input */
-.chart__input { display: flex; flex-direction: column; gap: 4px; color: var(--md-sys-color-on-surface-variant); font-size: 14px; line-height: 20px; }
-.chart__input input {
-  height: 40px;
-  padding: 0 12px;
-  border: 1px solid var(--md-sys-color-outline);
-  border-radius: 8px;
-  color: var(--md-sys-color-on-surface);
-  background: transparent;
-  font: inherit;
-}
-.chart__input input:focus { outline: 2px solid var(--md-sys-color-primary); outline-offset: -1px; }
-
 /* Waffle */
 .waffle__cell {
   transition: transform 700ms cubic-bezier(0.2, 0, 0, 1), opacity 200ms;
@@ -149,24 +136,29 @@
   from { opacity: 0; scale: 0; }
 }
 
-/* URL length filter */
+/* Threshold filter: drag the line, everything right of it is flagged */
 .filter-chart { cursor: ew-resize; touch-action: pan-y; user-select: none; }
-.filter-chart__bar {
-  transform-box: fill-box;
-  transform-origin: bottom;
-  transition: transform 600ms cubic-bezier(0.2, 0, 0, 1), opacity 200ms;
-}
-.filter-chart:not(.is-visible) .filter-chart__bar { transform: scaleY(0); }
-.filter-chart__bar--passed { opacity: 0.3; }
 .filter-chart__zone { fill: color-mix(in srgb, var(--md-sys-color-error) 10%, transparent); }
 .filter-chart__handle line { stroke: var(--md-sys-color-on-surface); stroke-width: 2; }
 .filter-chart__handle circle { fill: var(--md-sys-color-on-surface); }
-.filter-chart__handle--hint circle { animation: handle-pulse 1.6s ease-in-out infinite; }
+.filter-chart__handle--hint circle:not(.threshold-chart__dot) { animation: handle-pulse 1.6s ease-in-out infinite; }
 @keyframes handle-pulse {
   50% { r: 13; opacity: 0.7; }
 }
-.filter-chart__yours path { fill: var(--md-sys-color-tertiary); }
-.filter-chart__yours text { fill: var(--md-sys-color-tertiary); font-size: 12px; font-weight: 500; }
+
+.threshold-chart__line { fill: none; stroke-width: 2; stroke-linecap: round; transition: opacity 600ms; }
+.threshold-chart:not(.is-visible) .threshold-chart__line { opacity: 0; }
+.threshold-chart__line--recall { stroke: var(--md-sys-color-error); }
+.threshold-chart__line--precision { stroke: var(--md-sys-color-primary); }
+.threshold-chart__line--f1 { stroke: var(--md-sys-color-on-surface); stroke-dasharray: 6 4; }
+.filter-chart__handle .threshold-chart__dot { fill: var(--md-sys-color-surface-container); stroke-width: 2; stroke-dasharray: none; }
+.threshold-chart__chosen line { stroke: var(--md-sys-color-tertiary); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.threshold-chart__chosen text { fill: var(--md-sys-color-tertiary); font-size: 12px; font-weight: 500; }
+
+.threshold-chart__metrics { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; }
+.threshold-chart__metrics div { display: flex; gap: 6px; align-items: baseline; }
+.threshold-chart__metrics dt { color: var(--md-sys-color-on-surface-variant); font-size: 14px; }
+.threshold-chart__metrics dd { margin: 0; color: var(--md-sys-color-on-surface); font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; }
 
 .filter-chart__slider { display: flex; flex-direction: column; gap: 4px; color: var(--md-sys-color-on-surface); font-size: 14px; }
 .filter-chart__slider input { width: 100%; accent-color: var(--md-sys-color-primary); }
