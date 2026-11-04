@@ -5,11 +5,13 @@ import Button from "../components/Button.jsx";
 import IconButton from "../components/IconButton.jsx";
 import { ChevronRightIcon, DeleteIcon } from "../components/Icons.jsx";
 import RiskChip from "../components/RiskChip.jsx";
+import SortableTh from "../components/SortableTh.jsx";
 import {
   formatDateTime,
   formatMonthYear,
   toScore,
 } from "../format.js";
+import { nextSort, sortRows } from "../sorting.js";
 import { Link, useNavigate } from "react-router";
 import "./AccountPage.css";
 
@@ -22,6 +24,8 @@ function AccountPage({ user, onLogOut, onSnackbar }) {
   // { status: "loading" | "ready" | "error", items, error }
   const [history, setHistory] = useState({ status: "loading", items: [], error: "" });
   const [reloadCount, setReloadCount] = useState(0);
+  const [sort, setSort] = useState({ key: "date", dir: "desc" });
+  const sortBy = (key) => setSort(nextSort(sort, key));
   const userId = user?.id;
 
   useEffect(() => {
@@ -118,10 +122,10 @@ function AccountPage({ user, onLogOut, onSnackbar }) {
         <table className="history" aria-labelledby="history-title">
           <thead>
             <tr>
-              <th scope="col">Link</th>
-              <th scope="col" className="history__result">Result</th>
-              <th scope="col" className="history__score">Score</th>
-              <th scope="col" className="history__date">Checked</th>
+              <SortableTh column="url" label="Link" sort={sort} onSort={sortBy} />
+              <SortableTh column="band" label="Result" sort={sort} onSort={sortBy} className="history__result" />
+              <SortableTh column="score" label="Score" sort={sort} onSort={sortBy} className="history__score" />
+              <SortableTh column="date" label="Checked" sort={sort} onSort={sortBy} className="history__date" />
               <th scope="col" className="history__chevron">
                 <span className="visually-hidden">Delete</span>
               </th>
@@ -131,7 +135,7 @@ function AccountPage({ user, onLogOut, onSnackbar }) {
             </tr>
           </thead>
           <tbody>
-            {history.items.map((item) => {
+            {sortRows(history.items, sort).map((item) => {
               const score = toScore(item.probability);
               return (
                 <tr key={item.id}>

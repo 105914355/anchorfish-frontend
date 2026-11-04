@@ -13,8 +13,10 @@ import {
   WarningIcon,
 } from "../components/Icons.jsx";
 import RiskChip from "../components/RiskChip.jsx";
+import SortableTh from "../components/SortableTh.jsx";
 import { formatDateTime, toScore } from "../format.js";
 import { featureTitle, hasSign } from "../reasons.js";
+import { nextSort, sortRows } from "../sorting.js";
 import { Link, useNavigate } from "react-router";
 import "./AccountPage.css"; // reuses the .history table styles
 import "./BatchResultsPage.css";
@@ -37,6 +39,7 @@ function BatchResultsPage({ batch, onResult }) {
   const [activeFilter, setActiveFilter] = useState("all");
   const [activeSign, setActiveSign] = useState(null);
   const [showAll, setShowAll] = useState(false);
+  const [sort, setSort] = useState({ key: "score", dir: "desc" });
 
   if (!batch) {
     return (
@@ -86,7 +89,14 @@ function BatchResultsPage({ batch, onResult }) {
     navigate(row.id ? `/results/${row.id}` : "/results", { state: { backLabel: "Back to batch results" } });
   }
 
-  const visibleRows = showAll ? filteredRows : filteredRows.slice(0, ROWS_BEFORE_SHOW_ALL);
+  function sortBy(key) {
+    setSort(nextSort(sort, key));
+    setShowAll(false);
+  }
+
+  // Sorted before cutting to the first few, so "first" follows the chosen sort
+  const sortedRows = sortRows(filteredRows, sort);
+  const visibleRows = showAll ? sortedRows : sortedRows.slice(0, ROWS_BEFORE_SHOW_ALL);
 
   return (
     <main className="batch-results">
@@ -154,14 +164,12 @@ function BatchResultsPage({ batch, onResult }) {
         )}
       </div>
 
-      <table className="history" aria-label="Batch results, riskiest first">
+      <table className="history" aria-label="Batch results">
         <thead>
           <tr>
-            <th scope="col">Link</th>
-            <th scope="col" className="history__result">Result</th>
-            <th scope="col" className="history__score" aria-sort="descending">
-              Score ↓
-            </th>
+            <SortableTh column="url" label="Link" sort={sort} onSort={sortBy} />
+            <SortableTh column="band" label="Result" sort={sort} onSort={sortBy} className="history__result" />
+            <SortableTh column="score" label="Score" sort={sort} onSort={sortBy} className="history__score" />
             <th scope="col" className="history__chevron">
               <span className="visually-hidden">Open</span>
             </th>
@@ -201,8 +209,8 @@ function BatchResultsPage({ batch, onResult }) {
 
       <div className="batch-results__footer">
         <p>
-          Showing {visibleRows.length} of {filteredRows.length} · Riskiest first · Select a
-          row to see its full results
+          Showing {visibleRows.length} of {filteredRows.length} · Select a column to sort ·
+          Select a row to see its full results
         </p>
         {!showAll && filteredRows.length > ROWS_BEFORE_SHOW_ALL && (
           <Button variant="text" onClick={() => setShowAll(true)}>

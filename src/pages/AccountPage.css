@@ -227,3 +227,24 @@
   position: relative;
   z-index: 1;
 }
+
+/* Sortable column headings: look like plain headings */
+.history__sort {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.history__sort:hover {
+  color: var(--md-sys-color-on-surface);
+}
+
+.history__sort:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
