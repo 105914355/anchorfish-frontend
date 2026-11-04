@@ -535,6 +535,7 @@
   position: absolute;
   top: -12px;
   right: -10px;
+  z-index: 1;
   width: 18px;
   height: 18px;
   display: grid;
