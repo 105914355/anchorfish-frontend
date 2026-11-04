@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api, ApiError, friendlyMessage } from "../api.js";
+import { Link, useLocation, useNavigate } from "react-router";
 import anchorfishLogo from "../assets/Anchorfish.svg";
 import Button from "./Button.jsx";
 import IconButton from "./IconButton.jsx";
@@ -31,6 +32,11 @@ function authErrorMessage(error, isSignup) {
 
 // mode: "login" or "signup". onLogIn(user) is called once signed in.
 function AuthDialog({ mode, onLogIn }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  // Links to /login pass { from } so logging in goes back there. Only our own paths, never another site.
+  const from = location.state?.from;
+  const returnTo = typeof from === "string" && from.startsWith("/") && !from.startsWith("//") ? from : "/";
   const isSignup = mode === "signup";
   const title = isSignup ? "Create an account" : "Log in";
   const description = isSignup
@@ -53,7 +59,7 @@ function AuthDialog({ mode, onLogIn }) {
       if (isSignup) await api.register(username, password);
       const user = await api.logIn(username, password);
       onLogIn(user);
-      window.location.hash = "account";
+      navigate(returnTo);
     } catch (error) {
       console.error(isSignup ? "Sign-up failed" : "Login failed", error);
       setNotice(authErrorMessage(error, isSignup));
@@ -64,13 +70,13 @@ function AuthDialog({ mode, onLogIn }) {
   return (
     <main className="auth-page">
       <section className={`auth-dialog auth-dialog--${mode}`} aria-label={title}>
-        <a
+        <Link
           className="auth-dialog__home"
-          href="#home"
+          to="/"
           aria-label="Have I Been Phished home"
         >
           <img className="auth-dialog__logo" src={anchorfishLogo} alt="" />
-        </a>
+        </Link>
         <h1 className="auth-dialog__title" key={title}>{title}</h1>
         <p className="auth-dialog__description" key={description}>{description}</p>
 
@@ -115,9 +121,10 @@ function AuthDialog({ mode, onLogIn }) {
 
         <p className="auth-dialog__switch">
           {isSignup ? "Already have an account?" : "Don’t have an account?"}{" "}
-          <a href={isSignup ? "#login" : "#signup"} onClick={() => setNotice("")}>
+          {/* Passes the same state on, so switching keeps where to go back to */}
+          <Link to={isSignup ? "/login" : "/signup"} state={location.state} onClick={() => setNotice("")}>
             {isSignup ? "Log in" : "Sign up"}
-          </a>
+          </Link>
         </p>
       </section>
     </main>

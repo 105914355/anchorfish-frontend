@@ -15,7 +15,7 @@ function UploadButton({ isLoggedIn = false, onQrLink, onBatchStart }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isQrOpen, setIsQrOpen] = useState(false);
   const [isBatchOpen, setIsBatchOpen] = useState(false);
-  const label = isLoggedIn ? "Upload a QR code or a list of links" : "Upload a QR code";
+  const label = "Upload a QR code or a list of links";
   
   function toggleMenu() {
     setIsOpen(!isOpen);

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { ListIcon, QrCodeIcon } from "./Icons.jsx";
+import { useLocation, useNavigate } from "react-router";
 import "./UploadMenu.css";
 
 // Figma "Menu/Upload" (85:568 logged out, 85:584 logged in).
@@ -7,6 +8,8 @@ import "./UploadMenu.css";
 // Calls onClose(reason) with "escape", "tab" or "outside" so the parent can
 // decide whether focus goes back to the + button.
 function UploadMenu({ id, isLoggedIn, onSelectQr, onSelectList, onClose }) {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
   const menuRef = useRef(null);
 
   // Enabled items only: disabled ones are skipped by the arrow keys.
@@ -80,9 +83,7 @@ function UploadMenu({ id, isLoggedIn, onSelectQr, onSelectList, onClose }) {
           type="button"
           role="menuitem"
           className="menu__item"
-          aria-disabled={isLoggedIn ? undefined : "true"}
-          tabIndex={isLoggedIn ? undefined : -1}
-          onClick={isLoggedIn ? onSelectList : undefined}
+          onClick={isLoggedIn ? onSelectList : () => navigate("/login", { state: { from: pathname } })}
         >
           <ListIcon />
           <span className="menu__text">
@@ -90,7 +91,7 @@ function UploadMenu({ id, isLoggedIn, onSelectQr, onSelectList, onClose }) {
             <span className="menu__supporting">
               {isLoggedIn
                 ? "A .txt file with one link per line."
-                : "Only available for logged in users"}
+                : "Log in to check a whole list at once."}
             </span>
           </span>
         </button>
