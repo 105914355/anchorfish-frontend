@@ -1,4 +1,4 @@
-import { ChevronDownIcon, MailIcon } from "../components/Icons.jsx";
+import { ChevronDownIcon } from "../components/Icons.jsx";
 import "./InfoPages.css";
 
 // Figma "Help" (15:254). The score answer avoids fixed numbers because the
