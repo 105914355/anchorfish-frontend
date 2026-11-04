@@ -1,5 +1,5 @@
 import { useState } from "react";
-import useWidth from "./useWidth.js";
+import useChartBox from "./charts/useChartBox.js";
 import { scaleBand, scaleLinear } from "d3";
 import Button from "./Button.jsx";
 import { featureTitle, formatFeatureValue } from "../reasons.js";
@@ -42,7 +42,7 @@ function describe(row) {
 function ContributionChart({ contributions, features, numberOf, selectedNumber, onSelect }) {
   const [showAll, setShowAll] = useState(false);
   const [active, setActive] = useState(null);
-  const [ref, width] = useWidth();
+  const [ref, width] = useChartBox();
 
   const all = Object.entries(contributions).map(([feature, change]) => ({
     feature,

@@ -64,3 +64,8 @@
   line-height: 16px;
   letter-spacing: 0.4px;
 }
+
+/* Spans both columns of the Home chart grid */
+.chart-card--wide {
+  grid-column: 1 / -1;
+}

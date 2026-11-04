@@ -9,12 +9,11 @@ import {
 } from "../components/Icons.jsx";
 import Button from "../components/Button.jsx";
 import ChartCard from "../components/ChartCard.jsx";
-import {
-  ClassBalanceChart,
-  ClusterChart,
-  FeatureImportanceChart,
-  UrlLengthChart,
-} from "../components/TrainingCharts.jsx";
+import ClassBalanceChart from "../components/charts/ClassBalanceChart.jsx";
+import ClusterChart from "../components/charts/ClusterChart.jsx";
+import FeatureImportanceChart from "../components/charts/FeatureImportanceChart.jsx";
+import UrlLengthChart from "../components/charts/UrlLengthChart.jsx";
+import "../components/charts/charts.css";
 import NoResultCard from "../components/NoResultCard.jsx";
 import ProcessingCard from "../components/ProcessingCard.jsx";
 import Snackbar from "../components/Snackbar.jsx";
@@ -23,31 +22,33 @@ import TextField from "../components/TextField.jsx";
 import UploadButton from "../components/UploadButton.jsx";
 import "./HomePage.css";
 
-// The four chart cards in the data section.
+// The four chart cards in the data section, in page order.
 const charts = [
   {
     id: "class-balance",
-    title: "Phishing vs legitimate links",
-    description: "How many links of each kind are in our dataset.",
+    title: "What's in our dataset",
+    description: "786,062 real links. The model only learned from the phishing and legitimate ones.",
     Chart: ClassBalanceChart,
   },
   {
-    id: "feature-importance",
-    title: "Which URL features matter most",
-    description: "The 10 features the model leans on most. Longer bars mattered more.",
-    Chart: FeatureImportanceChart,
-  },
-  {
     id: "url-length",
-    title: "URL length: phishing vs legitimate",
-    description: "Share of each group at each length. Phishing links are more often very short or very long.",
+    title: "Could you catch phishing by length alone?",
+    description: "Drag the line to flag long links. Bars show the share of each group at each length.",
     Chart: UrlLengthChart,
   },
   {
+    id: "feature-importance",
+    title: "What the model looks at most",
+    description: "Pick a feature to see how phishing and legitimate links differ on it.",
+    Chart: FeatureImportanceChart,
+    wide: true,
+  },
+  {
     id: "clusters",
-    title: "How links group together",
-    description: "Links grouped by their features (k-means), coloured by phishing or legitimate.",
+    title: "Links sort themselves into groups",
+    description: "1,500 links from our data, one dot each. Switch views, pick a group, or grab a dot.",
     Chart: ClusterChart,
+    wide: true,
   },
 ];
 
@@ -271,8 +272,8 @@ function HomePage({ user = null, onResult, onBatchDone }) {
             Phished. Hover or tap a chart to explore it.
           </p>
           <div className="chart-grid">
-            {charts.map(({ id, title, description, Chart }) => (
-              <ChartCard key={id} title={title} description={description}>
+            {charts.map(({ id, title, description, Chart, wide }) => (
+              <ChartCard key={id} title={title} description={description} wide={wide}>
                 <Chart />
               </ChartCard>
             ))}
