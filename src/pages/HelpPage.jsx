@@ -51,14 +51,6 @@ function HelpPage() {
           </details>
         ))}
       </div>
-
-      <p className="info-contact">
-        <MailIcon />
-        Still stuck? Email
-        <a href="mailto:anchorfish.studios@example.com">
-          anchorfish.studios@example.com
-        </a>
-      </p>
     </main>
   );
 }

@@ -152,34 +152,6 @@
   letter-spacing: 0.25px;
 }
 
-/* "Still stuck? Email ..." */
-.info-contact {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin: 20px 0 0;
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: 14px;
-  line-height: 20px;
-  letter-spacing: 0.25px;
-}
-
-.info-contact svg {
-  width: 18px;
-  height: 18px;
-}
-
-.info-contact a {
-  color: var(--md-sys-color-primary);
-}
-
-.info-contact a:focus-visible {
-  outline: 3px solid var(--md-sys-color-primary);
-  outline-offset: 2px;
-  border-radius: 2px;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .faq__chevron {
     transition: none;
