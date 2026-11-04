@@ -2,6 +2,9 @@
 
 /* Surface-container, 16px corners, 24px padding */
 .chart-card {
+  /* Lets the card shrink with the grid. Without it, a chart drawn at the old
+     width props the card open, so it never narrows after a resize. */
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
