@@ -2,17 +2,23 @@ import { useEffect, useState } from "react";
 import { api, friendlyMessage } from "../api.js";
 import Avatar from "../components/Avatar.jsx";
 import Button from "../components/Button.jsx";
-import { ChevronRightIcon } from "../components/Icons.jsx";
+import IconButton from "../components/IconButton.jsx";
+import { ChevronRightIcon, DeleteIcon } from "../components/Icons.jsx";
 import RiskChip from "../components/RiskChip.jsx";
 import {
   formatDateTime,
   formatMonthYear,
   toScore,
 } from "../format.js";
+import { Link, useNavigate } from "react-router";
 import "./AccountPage.css";
 
 // Figma "Account" (70:442): profile header and the checked links table.
-function AccountPage({ user, onLogOut }) {
+// The history request asks for this many; at the cap there may be more.
+const HISTORY_LIMIT = 100;
+
+function AccountPage({ user, onLogOut, onSnackbar }) {
+  const navigate = useNavigate();
   // { status: "loading" | "ready" | "error", items, error }
   const [history, setHistory] = useState({ status: "loading", items: [], error: "" });
   const [reloadCount, setReloadCount] = useState(0);
@@ -22,7 +28,7 @@ function AccountPage({ user, onLogOut }) {
     if (userId === undefined) return undefined;
     const controller = new AbortController();
     api
-      .history({ signal: controller.signal })
+      .history({ limit: HISTORY_LIMIT, signal: controller.signal })
       .then((items) => setHistory({ status: "ready", items, error: "" }))
       .catch((error) => {
         if (error.kind === "aborted") return;
@@ -32,12 +38,23 @@ function AccountPage({ user, onLogOut }) {
     return () => controller.abort();
   }, [userId, reloadCount]);
 
+  async function deleteCheck(item) {
+    try {
+      await api.deleteHistoryItem(item.id);
+      setHistory((current) => ({ ...current, items: current.items.filter((other) => other.id !== item.id) }));
+      onSnackbar("Check deleted.");
+    } catch (error) {
+      console.error(`Couldn't delete check ${item.id}`, error);
+      onSnackbar(`We couldn’t delete that check. ${friendlyMessage(error)}`);
+    }
+  }
+
   function retryHistory() {
     setHistory({ status: "loading", items: [], error: "" });
     setReloadCount(reloadCount + 1);
   }
 
-  // Visiting #account while logged out
+  // Visiting /account while logged out
   if (!user) {
     return (
       <main className="account account--signed-out">
@@ -45,16 +62,16 @@ function AccountPage({ user, onLogOut }) {
         <p className="account__meta">
           Your checked links are saved when you’re logged in.
         </p>
-        <a className="button button--filled button--small" href="#login">
+        <Link className="button button--filled button--small" to="/login" state={{ from: "/account" }}>
           Log in
-        </a>
+        </Link>
       </main>
     );
   }
 
   function logOut() {
     onLogOut();
-    window.location.hash = "home";
+    navigate("/");
   }
 
   return (
@@ -66,7 +83,7 @@ function AccountPage({ user, onLogOut }) {
           <p className="account__meta">
             Member since {formatMonthYear(user.created_at)}
             {history.status === "ready" &&
-              ` · ${history.items.length} ${history.items.length === 1 ? "link" : "links"} checked`}
+              ` · ${history.items.length >= HISTORY_LIMIT ? `${HISTORY_LIMIT}+` : history.items.length} ${history.items.length === 1 ? "link" : "links"} checked`}
           </p>
         </div>
         <Button variant="text" onClick={logOut}>
@@ -106,6 +123,9 @@ function AccountPage({ user, onLogOut }) {
               <th scope="col" className="history__score">Score</th>
               <th scope="col" className="history__date">Checked</th>
               <th scope="col" className="history__chevron">
+                <span className="visually-hidden">Delete</span>
+              </th>
+              <th scope="col" className="history__chevron">
                 <span className="visually-hidden">Open</span>
               </th>
             </tr>
@@ -117,9 +137,9 @@ function AccountPage({ user, onLogOut }) {
                 <tr key={item.id}>
                   <td className="history__link">
                     {/* The link covers the whole row (see .history__open) */}
-                    <a className="history__open" href={`#results/${item.id}`}>
+                    <Link className="history__open" to={`/results/${item.id}`}>
                       {item.url}
-                    </a>
+                    </Link>
                   </td>
                   <td className="history__result">
                     <RiskChip band={item.risk_band} />
@@ -129,6 +149,11 @@ function AccountPage({ user, onLogOut }) {
                     <time dateTime={item.created_at}>
                       {formatDateTime(item.created_at)}
                     </time>
+                  </td>
+                  <td className="history__chevron history__delete">
+                    <IconButton label={`Delete the check of ${item.url}`} onClick={() => deleteCheck(item)}>
+                      <DeleteIcon />
+                    </IconButton>
                   </td>
                   <td className="history__chevron">
                     <ChevronRightIcon />

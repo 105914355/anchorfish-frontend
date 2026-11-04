@@ -221,3 +221,9 @@
     width: 40px;
   }
 }
+
+/* Sits above the row-wide link so it gets its own clicks */
+.history__delete .icon-button-wrap {
+  position: relative;
+  z-index: 1;
+}
