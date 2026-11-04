@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { flushSync } from "react-dom";
-import { Navigate, Route, Routes, useLocation } from "react-router";
+import { Route, Routes, useLocation } from "react-router";
 import { api, getToken, setUnauthorizedHandler } from "./api.js";
 import Footer from "./components/Footer.jsx";
 import Navbar from "./components/Navbar.jsx";
@@ -12,6 +12,8 @@ import ResultsPage from "./pages/ResultsPage.jsx";
 import AccountPage from "./pages/AccountPage.jsx";
 import BatchResultsPage from "./pages/BatchResultsPage.jsx";
 import CantLoadPage from "./pages/CantLoadPage.jsx";
+import NotFoundPage from "./pages/NotFoundPage.jsx";
+import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import AuthPage from "./pages/AuthPage.jsx";
 import "./App.css";
 
@@ -119,18 +121,20 @@ function App() {
   return (
     <div className="app-shell">
       <Navbar onToggleTheme={toggleTheme} currentTheme={currentTheme} user={user} />
-      <Routes>
-        <Route path="/" element={<HomePage {...pageProps} />} />
-        <Route path="/about" element={<AboutPage />} />
-        <Route path="/help" element={<HelpPage />} />
-        <Route path="/results/:id?" element={<ResultsPage {...pageProps} />} />
-        <Route path="/account" element={<AccountPage {...pageProps} />} />
-        <Route path="/batch" element={<BatchResultsPage {...pageProps} />} />
-        <Route path="/cant-load" element={<CantLoadPage />} />
-        <Route path="/login" element={<AuthPage {...pageProps} page="login" />} />
-        <Route path="/signup" element={<AuthPage {...pageProps} page="signup" />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <ErrorBoundary key={pathname}>
+        <Routes>
+          <Route path="/" element={<HomePage {...pageProps} />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/help" element={<HelpPage />} />
+          <Route path="/results/:id?" element={<ResultsPage {...pageProps} />} />
+          <Route path="/account" element={<AccountPage {...pageProps} />} />
+          <Route path="/batch" element={<BatchResultsPage {...pageProps} />} />
+          <Route path="/cant-load" element={<CantLoadPage />} />
+          <Route path="/login" element={<AuthPage {...pageProps} page="login" />} />
+          <Route path="/signup" element={<AuthPage {...pageProps} page="signup" />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </ErrorBoundary>
       <Footer />
       {snackbar && (
         <Snackbar
