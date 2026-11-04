@@ -87,7 +87,15 @@
 .gauge__arc {
   fill: none;
   stroke-width: 16;
-  stroke-linecap: round;
+  stroke-linecap: butt; /* flat at the crossovers; outer ends are rounded by .gauge__cap */
+}
+
+.gauge__cap--low {
+  fill: var(--hibp-safe);
+}
+
+.gauge__cap--high {
+  fill: var(--md-sys-color-error);
 }
 
 .gauge__arc--low {
