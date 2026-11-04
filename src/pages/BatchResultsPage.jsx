@@ -127,6 +127,7 @@ function BatchResultsPage({ batch, onResult }) {
                 <Link
                   className="history__open"
                   to={row.id ? `/results/${row.id}` : "/results"}
+                  state={{ backLabel: "Back to batch results" }}
                   onClick={row.id ? undefined : () => onResult(row)}
                 >
                   {row.url}

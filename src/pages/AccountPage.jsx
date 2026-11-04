@@ -137,7 +137,11 @@ function AccountPage({ user, onLogOut, onSnackbar }) {
                 <tr key={item.id}>
                   <td className="history__link">
                     {/* The link covers the whole row (see .history__open) */}
-                    <Link className="history__open" to={`/results/${item.id}`}>
+                    <Link
+                      className="history__open"
+                      to={`/results/${item.id}`}
+                      state={{ backLabel: "Back to your account" }}
+                    >
                       {item.url}
                     </Link>
                   </td>

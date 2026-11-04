@@ -3,6 +3,7 @@ import ChartCard from "../components/ChartCard.jsx";
 import ContributionChart from "../components/ContributionChart.jsx";
 import RiskGauge from "../components/RiskGauge.jsx";
 import {
+  ArrowBackIcon,
   CheckCircleIcon,
   ChevronDownIcon,
   InfoIcon,
@@ -53,10 +54,18 @@ function fromHistory(item) {
 // "/results/42" loads saved check 42 from history; "/results" shows `result`
 function ResultsPage({ user, result, onResult }) {
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
   const { id } = useParams();
   const checkId = /^\d+$/.test(id ?? "") ? Number(id) : null;
   const goHome = () => navigate("/");
+  // Opened from a list (your account, batch results): a way back to it
+  const backButton = state?.backLabel && (
+    <div className="results__back">
+      <Button variant="text" icon={<ArrowBackIcon />} onClick={() => navigate(-1)}>
+        {state.backLabel}
+      </Button>
+    </div>
+  );
   const [openNumber, setOpenNumber] = useState(null);
   // { id, message } for the saved check that failed to load
   const [failed, setFailed] = useState({ id: null, message: "" });
@@ -77,6 +86,7 @@ function ResultsPage({ user, result, onResult }) {
   if (needsLoad) {
     return (
       <main className="results results--empty">
+        {backButton}
         <h1 className="results__title">{loadError ? "Can’t show this check" : "Loading check…"}</h1>
         {loadError && <p className="results__time">{loadError}</p>}
         <div className="results__empty-actions">
@@ -92,6 +102,7 @@ function ResultsPage({ user, result, onResult }) {
   if (!result) {
     return (
       <main className="results results--empty">
+        {backButton}
         <h1 className="results__title">No results yet</h1>
         <p className="results__time">Check a link on Home to see its results here.</p>
         <Button variant="tonal" onClick={goHome}>
@@ -122,6 +133,7 @@ function ResultsPage({ user, result, onResult }) {
 
   return (
     <main className="results">
+      {backButton}
       <header className="results__header">
         <h1 className="results__title">Results</h1>
         <p className="results__time">
