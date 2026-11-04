@@ -206,7 +206,10 @@ export default function ClusterChart() {
     const sim = simRef.current;
     const [x, y] = pointer(event);
     const node = sim?.find(x, y, HIT);
-    if (!node) return;
+    if (!node) {
+      setGroup(null);
+      return;
+    }
     event.currentTarget.setPointerCapture(event.pointerId);
     drag.current = { node, x, y, moved: false };
     node.fx = x;
@@ -233,7 +236,7 @@ export default function ClusterChart() {
     held.node.fx = null;
     held.node.fy = null;
     simRef.current.alphaTarget(0);
-    if (!held.moved) setGroup(group === held.node.cluster ? null : held.node.cluster);
+    if (!held.moved) setGroup(held.node.cluster);  // a dot always opens its group; empty space closes it
     drag.current = null;
   }
 
