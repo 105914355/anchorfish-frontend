@@ -1,14 +1,20 @@
 import { useState } from "react";
 import Button from "../components/Button.jsx";
+import ChartCard from "../components/ChartCard.jsx";
+import BatchScoreChart from "../components/charts/BatchScoreChart.jsx";
+import BatchSignsChart from "../components/charts/BatchSignsChart.jsx";
+import "../components/charts/charts.css";
 import {
   CheckCircleIcon,
   ChevronRightIcon,
+  CloseIcon,
   InfoIcon,
   RefreshIcon,
   WarningIcon,
 } from "../components/Icons.jsx";
 import RiskChip from "../components/RiskChip.jsx";
 import { formatDateTime, toScore } from "../format.js";
+import { featureTitle, hasSign } from "../reasons.js";
 import { Link, useNavigate } from "react-router";
 import "./AccountPage.css"; // reuses the .history table styles
 import "./BatchResultsPage.css";
@@ -29,6 +35,7 @@ function BatchResultsPage({ batch, onResult }) {
   const navigate = useNavigate();
   const goHome = () => navigate("/");
   const [activeFilter, setActiveFilter] = useState("all");
+  const [activeSign, setActiveSign] = useState(null);
   const [showAll, setShowAll] = useState(false);
 
   if (!batch) {
@@ -59,7 +66,25 @@ function BatchResultsPage({ batch, onResult }) {
     low: rows.filter((row) => row.band === "low").length,
   };
 
-  const filteredRows = activeFilter === "all" ? rows : rows.filter((row) => row.band === activeFilter);
+  const matches = (row) =>
+    (activeFilter === "all" || row.band === activeFilter) && (!activeSign || hasSign(row, activeSign));
+  const filteredRows = rows.filter(matches);
+
+  function chooseBand(band) {
+    setActiveFilter(band);
+    setShowAll(false);
+  }
+
+  function chooseSign(feature) {
+    setActiveSign(feature);
+    setShowAll(false);
+  }
+
+  // Same place the table row links go
+  function openRow(row) {
+    if (!row.id) onResult(row);
+    navigate(row.id ? `/results/${row.id}` : "/results", { state: { backLabel: "Back to batch results" } });
+  }
 
   const visibleRows = showAll ? filteredRows : filteredRows.slice(0, ROWS_BEFORE_SHOW_ALL);
 
@@ -85,6 +110,24 @@ function BatchResultsPage({ batch, onResult }) {
         </p>
       )}
 
+      {rows.length > 0 && (
+        <div className="batch-charts">
+          <ChartCard title="How risky is this list?" description="Every link at its score out of 1000. The dashed line is where a link gets flagged as phishing.">
+            <BatchScoreChart
+              rows={rows}
+              threshold={rows[0].threshold}
+              activeBand={activeFilter}
+              onBand={chooseBand}
+              matches={matches}
+              onOpen={openRow}
+            />
+          </ChartCard>
+          <ChartCard title="Which warning signs keep coming up?" description="How many links show each classic phishing sign, coloured by how risky those links scored.">
+            <BatchSignsChart rows={rows} activeSign={activeSign} onSign={chooseSign} />
+          </ChartCard>
+        </div>
+      )}
+
       <div className="batch-filters" role="group" aria-label="Filter by risk">
         {filters.map(({ id, label, Icon }) => {
           const isSelected = activeFilter === id;
@@ -95,16 +138,20 @@ function BatchResultsPage({ batch, onResult }) {
               type="button"
               className={`batch-filter batch-filter--${id}${isSelected ? " batch-filter--selected" : ""}`}
               aria-pressed={isSelected}
-              onClick={() => {
-                setActiveFilter(id);
-                setShowAll(false);
-              }}
+              onClick={() => chooseBand(id)}
             >
               <Icon />
               {text}
             </button>
           );
         })}
+        {activeSign && (
+          <button type="button" className="batch-filter batch-filter--all batch-filter--selected" onClick={() => chooseSign(null)}>
+            <CloseIcon />
+            Only: {featureTitle(activeSign, 1)}
+            <span className="visually-hidden">, select to clear</span>
+          </button>
+        )}
       </div>
 
       <table className="history" aria-label="Batch results, riskiest first">

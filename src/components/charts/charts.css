@@ -236,3 +236,13 @@
   .chart *,
   .chart *::before { animation: none !important; transition: none !important; }
 }
+
+/* Batch results: risk bands use the same colours as the risk chips */
+.batch-chart__swatch--high, .batch-chart__bar--high, .batch-chart__dot--high { background: var(--md-sys-color-error); fill: var(--md-sys-color-error); }
+.batch-chart__swatch--medium, .batch-chart__bar--medium, .batch-chart__dot--medium { background: var(--hibp-caution); fill: var(--hibp-caution); }
+.batch-chart__swatch--low, .batch-chart__bar--low, .batch-chart__dot--low { background: var(--hibp-safe); fill: var(--hibp-safe); }
+.batch-chart__dot { cursor: pointer; transition: opacity 200ms; }
+.batch-chart__dot--dim { opacity: 0.15; }
+.batch-chart__dot--active { stroke: var(--md-sys-color-on-surface); stroke-width: 2; }
+.batch-chart__threshold { stroke: var(--md-sys-color-on-surface-variant); stroke-dasharray: 4 4; }
+.batch-chart__url { color: var(--md-sys-color-on-surface); overflow-wrap: anywhere; }

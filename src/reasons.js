@@ -134,3 +134,10 @@ export function getReasons(result) {
     };
   });
 }
+// Classic phishing signs
+export const SIGNS = [
+  "tld_is_commonly_abused", "num_sensitive_words", "root_domain_has_number", "root_domain_has_hyphen",
+  "subdomain_has_embedded_tld", "is_ip_host", "has_at_symbol", "https_in_hostname", "domain_has_punycode",
+  "is_known_shortener", "has_non_standard_port", "double_slash_path", "has_malicious_file_extension",
+];
+export const hasSign = (row, feature) => Number(row.features?.[feature]) > 0;
