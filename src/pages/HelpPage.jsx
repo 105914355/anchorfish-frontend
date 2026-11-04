@@ -51,6 +51,29 @@ function HelpPage() {
           </details>
         ))}
       </div>
+
+      <section className="info-card help-next-steps">
+        <h2 className="info-card__title">Already clicked a dodgy link?</h2>
+        <ol className="info-card__text help-next-steps__list">
+          <li>Change the password for any account you entered on that site.</li>
+          <li>Turn on two-step login for that account if you can.</li>
+          <li>
+            Report it to{" "}
+            <a href="https://www.scamwatch.gov.au" target="_blank" rel="noreferrer">
+              Scamwatch
+            </a>{" "}
+            or, if you lost money or details,{" "}
+            <a href="https://www.cyber.gov.au/submit-a-report" target="_blank" rel="noreferrer">
+              ReportCyber
+            </a>
+            .
+          </li>
+        </ol>
+      </section>
+
+      <a className="button button--text button--small" href="#home">
+        Check a link
+      </a>
     </main>
   );
 }
