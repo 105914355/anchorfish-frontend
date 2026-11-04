@@ -1,8 +1,10 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { flushSync } from "react-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router";
 import { api, getToken, setUnauthorizedHandler } from "./api.js";
 import Footer from "./components/Footer.jsx";
 import Navbar from "./components/Navbar.jsx";
+import Snackbar from "./components/Snackbar.jsx";
 import AboutPage from "./pages/AboutPage.jsx";
 import HelpPage from "./pages/HelpPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
@@ -13,28 +15,17 @@ import CantLoadPage from "./pages/CantLoadPage.jsx";
 import AuthPage from "./pages/AuthPage.jsx";
 import "./App.css";
 
-const pages = {
-  home: HomePage,
-  about: AboutPage,
-  help: HelpPage,
-  results: ResultsPage,
-  account: AccountPage,
-  batch: BatchResultsPage,
-  "cant-load": CantLoadPage,
-  login: AuthPage,
-  signup: AuthPage,
+// Shown in the browser tab, "Help · Have I Been Phished"
+const titles = {
+  about: "About",
+  help: "Help",
+  results: "Results",
+  account: "Your account",
+  batch: "Batch results",
+  "cant-load": "Can’t load",
+  login: "Log in",
+  signup: "Sign up",
 };
-
-// "#results/42" -> page "results", check id 42
-function getCurrentPage() {
-  const page = window.location.hash.slice(1).split("/")[0];
-  return Object.hasOwn(pages, page) ? page : "home";
-}
-
-function getCheckId() {
-  const id = window.location.hash.split("/")[1];
-  return /^\d+$/.test(id ?? "") ? Number(id) : null;
-}
 
 function getInitialTheme() {
   const saved = localStorage.getItem("theme");
@@ -46,15 +37,19 @@ function getInitialTheme() {
 }
 
 function App() {
-  const [currentPage, setCurrentPage] = useState(getCurrentPage);
-  const [checkId, setCheckId] = useState(getCheckId);
-  const Page = pages[currentPage];
+  const { pathname } = useLocation();
+  const currentPage = pathname.split("/")[1] || "home"; // "/results/42" -> "results"
   const [currentTheme, setCurrentTheme] = useState(getInitialTheme);
   const [user, setUser] = useState(null);
-  // The last finished batch, shown on #batch: { fileName, results } or null
+  // The last finished batch, shown on /batch: { fileName, results, unchecked, failure, checkedAt } or null
   const [batch, setBatch] = useState(null);
-  // The last single check (CheckResult from POST /api/check), shown on #results
+  // The last single check (CheckResult from POST /api/check), shown on /results
   const [result, setResult] = useState(null);
+  // { message, action: { label, onAction } | null } or null. Lives here so it survives page changes.
+  const [snackbar, setSnackbar] = useState(null);
+
+  const showSnackbar = useCallback((message, action = null) => setSnackbar({ message, action }), []);
+  const hideSnackbar = useCallback(() => setSnackbar(null), []);
 
   function toggleTheme() {
     const nextTheme = currentTheme === "light" ? "dark" : "light";
@@ -100,31 +95,52 @@ function App() {
     };
   }, []);
 
+  // A new page starts at the top. Instant, so the CSS smooth scroll doesn't animate it.
   useEffect(() => {
-    function updatePage() {
-      setCurrentPage(getCurrentPage());
-      setCheckId(getCheckId());
-    }
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [pathname]);
 
-    window.addEventListener("hashchange", updatePage);
-    return () => window.removeEventListener("hashchange", updatePage);
-  }, []);
+  useEffect(() => {
+    document.title = titles[currentPage] ? `${titles[currentPage]} · Have I Been Phished` : "Have I Been Phished";
+  }, [currentPage]);
+
+  // What the pages share; each takes the props it needs
+  const pageProps = {
+    user,
+    onLogIn: logIn,
+    onLogOut: logOut,
+    batch,
+    onBatchDone: setBatch,
+    result,
+    onResult: setResult,
+    onSnackbar: showSnackbar,
+  };
 
   return (
     <div className="app-shell">
-      <Navbar activePage={currentPage} onToggleTheme={toggleTheme} currentTheme={currentTheme} user={user} />
-      <Page
-        page={currentPage}
-        user={user}
-        onLogIn={logIn}
-        onLogOut={logOut}
-        batch={batch}
-        onBatchDone={setBatch}
-        result={result}
-        onResult={setResult}
-        checkId={checkId}
-      />
+      <Navbar onToggleTheme={toggleTheme} currentTheme={currentTheme} user={user} />
+      <Routes>
+        <Route path="/" element={<HomePage {...pageProps} />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/help" element={<HelpPage />} />
+        <Route path="/results/:id?" element={<ResultsPage {...pageProps} />} />
+        <Route path="/account" element={<AccountPage {...pageProps} />} />
+        <Route path="/batch" element={<BatchResultsPage {...pageProps} />} />
+        <Route path="/cant-load" element={<CantLoadPage />} />
+        <Route path="/login" element={<AuthPage {...pageProps} page="login" />} />
+        <Route path="/signup" element={<AuthPage {...pageProps} page="signup" />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
       <Footer />
+      {snackbar && (
+        <Snackbar
+          key={snackbar.message}
+          message={snackbar.message}
+          actionLabel={snackbar.action?.label}
+          onAction={snackbar.action?.onAction}
+          onDismiss={hideSnackbar}
+        />
+      )}
     </div>
   );
 }

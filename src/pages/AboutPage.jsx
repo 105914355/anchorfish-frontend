@@ -1,4 +1,5 @@
 import { ExploreIcon, GroupsIcon, SpeedIcon } from "../components/Icons.jsx";
+import { Link } from "react-router";
 import "./InfoPages.css";
 
 // Figma "About" (15:205).
@@ -41,9 +42,9 @@ function AboutPage() {
       </div>
 
       {/* A text button that goes to the FAQ answer about scores */}
-      <a className="button button--text button--small" href="#help">
+      <Link className="button button--text button--small" to="/help">
         Read how scoring works
-      </a>
+      </Link>
     </main>
   );
 }

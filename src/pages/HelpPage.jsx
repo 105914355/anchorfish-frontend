@@ -1,4 +1,5 @@
 import { ChevronDownIcon } from "../components/Icons.jsx";
+import { Link } from "react-router";
 import "./InfoPages.css";
 
 // Figma "Help" (15:254). The score answer avoids fixed numbers because the
@@ -71,9 +72,9 @@ function HelpPage() {
         </ol>
       </section>
 
-      <a className="button button--text button--small" href="#home">
+      <Link className="button button--text button--small" to="/">
         Check a link
-      </a>
+      </Link>
     </main>
   );
 }
