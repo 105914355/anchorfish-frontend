@@ -1,6 +1,5 @@
 // Rules and messages for QR code uploads (design-handoff.md section 6).
 
-import jsQR from "jsqr";
 import { looksLikeLink } from "./links.js";
 
 export const MAX_QR_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
@@ -81,6 +80,7 @@ export async function readQrLink(file) {
     return { error: qrErrors.noQrCode }; // the image couldn't be opened
   }
   const { context, width, height } = image;
+  const { default: jsQR } = await import("jsqr"); // only fetched when someone uploads a QR image
 
   const first = jsQR(context.getImageData(0, 0, width, height).data, width, height);
   if (!first) return { error: qrErrors.noQrCode };

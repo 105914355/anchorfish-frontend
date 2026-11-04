@@ -1,21 +1,36 @@
-import { useCallback, useEffect, useLayoutEffect, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { Route, Routes, useLocation } from "react-router";
 import { api, getToken, setUnauthorizedHandler } from "./api.js";
 import Footer from "./components/Footer.jsx";
 import Navbar from "./components/Navbar.jsx";
 import Snackbar from "./components/Snackbar.jsx";
-import AboutPage from "./pages/AboutPage.jsx";
-import HelpPage from "./pages/HelpPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
-import ResultsPage from "./pages/ResultsPage.jsx";
-import AccountPage from "./pages/AccountPage.jsx";
-import BatchResultsPage from "./pages/BatchResultsPage.jsx";
 import CantLoadPage from "./pages/CantLoadPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
-import AuthPage from "./pages/AuthPage.jsx";
 import "./App.css";
+
+const pageLoaders = {
+  about: () => import("./pages/AboutPage.jsx"),
+  help: () => import("./pages/HelpPage.jsx"),
+  results: () => import("./pages/ResultsPage.jsx"),
+  account: () => import("./pages/AccountPage.jsx"),
+  batch: () => import("./pages/BatchResultsPage.jsx"),
+  auth: () => import("./pages/AuthPage.jsx"),
+};
+const AboutPage = lazy(pageLoaders.about);
+const HelpPage = lazy(pageLoaders.help);
+const ResultsPage = lazy(pageLoaders.results);
+const AccountPage = lazy(pageLoaders.account);
+const BatchResultsPage = lazy(pageLoaders.batch);
+const AuthPage = lazy(pageLoaders.auth);
+
+function preloadPages() {
+  for (const load of Object.values(pageLoaders)) {
+    load().catch((error) => console.warn("Couldn't preload a page, it will load when opened", error));
+  }
+}
 
 // Shown in the browser tab, "Help · Have I Been Phished"
 const titles = {
@@ -97,6 +112,11 @@ function App() {
     };
   }, []);
 
+  useEffect(() => {
+    const whenIdle = window.requestIdleCallback ?? ((callback) => setTimeout(callback, 1000)); // Safari has no requestIdleCallback
+    whenIdle(preloadPages);
+  }, []);
+
   // A new page starts at the top. Instant, so the CSS smooth scroll doesn't animate it.
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -122,6 +142,7 @@ function App() {
     <div className="app-shell">
       <Navbar onToggleTheme={toggleTheme} currentTheme={currentTheme} user={user} />
       <ErrorBoundary key={pathname}>
+        <Suspense fallback={null}>
         <Routes>
           <Route path="/" element={<HomePage {...pageProps} />} />
           <Route path="/about" element={<AboutPage />} />
@@ -134,6 +155,7 @@ function App() {
           <Route path="/signup" element={<AuthPage {...pageProps} page="signup" />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
+        </Suspense>
       </ErrorBoundary>
       <Footer />
       {snackbar && (

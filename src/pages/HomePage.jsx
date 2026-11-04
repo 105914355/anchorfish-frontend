@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { api, friendlyMessage } from "../api.js";
 import BatchCheckingDialog from "../components/BatchCheckingDialog.jsx";
 import {
@@ -9,10 +9,6 @@ import {
 } from "../components/Icons.jsx";
 import Button from "../components/Button.jsx";
 import ChartCard from "../components/ChartCard.jsx";
-import ClassBalanceChart from "../components/charts/ClassBalanceChart.jsx";
-import ClusterChart from "../components/charts/ClusterChart.jsx";
-import FeatureImportanceChart from "../components/charts/FeatureImportanceChart.jsx";
-import ThresholdChart from "../components/charts/ThresholdChart.jsx";
 import "../components/charts/charts.css";
 import NoResultCard from "../components/NoResultCard.jsx";
 import ProcessingCard from "../components/ProcessingCard.jsx";
@@ -21,6 +17,12 @@ import TextField from "../components/TextField.jsx";
 import UploadButton from "../components/UploadButton.jsx";
 import { useNavigate } from "react-router";
 import "./HomePage.css";
+
+// The charts sit below the fold, so they (with d3 and the chart data) load after the check box is on screen
+const ClassBalanceChart = lazy(() => import("../components/charts/ClassBalanceChart.jsx"));
+const ClusterChart = lazy(() => import("../components/charts/ClusterChart.jsx"));
+const FeatureImportanceChart = lazy(() => import("../components/charts/FeatureImportanceChart.jsx"));
+const ThresholdChart = lazy(() => import("../components/charts/ThresholdChart.jsx"));
 
 // The four chart cards in the data section, in page order.
 const charts = [
@@ -273,7 +275,9 @@ function HomePage({ user = null, onResult, onBatchDone, onSnackbar }) {
           <div className="chart-grid">
             {charts.map(({ id, title, description, Chart, wide }) => (
               <ChartCard key={id} title={title} description={description} wide={wide}>
-                <Chart />
+                <Suspense fallback={null}>
+                  <Chart />
+                </Suspense>
               </ChartCard>
             ))}
           </div>
