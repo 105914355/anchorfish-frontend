@@ -17,6 +17,7 @@ import "./ResultsPage.css";
 import { useEffect, useState } from "react";
 import { api, friendlyMessage } from "../api.js";
 import { formatDateTime } from "../format.js";
+import { useLocation, useNavigate, useParams } from "react-router";
 
 // How each backend risk_band looks: chip text, icon and advice.
 const riskStyles = {
@@ -43,18 +44,19 @@ const riskStyles = {
 // Shown when nothing raised the score: the features the model relies on most
 const TOP_SIGNS = trainingCharts.feature_importance.slice(0, 5).map((row) => row.feature);
 
-function goHome() {
-  window.location.hash = "home";
-}
-
 // A saved check (HistoryItem) in the same shape as a CheckResult
 function fromHistory(item) {
   return { ...item, model: item.model_name, warnings: item.warnings ?? [] };
 }
 
 // result: the CheckResult from POST /api/check, or a saved check
-// checkId: from "#results/42", a saved check to load from history
-function ResultsPage({ result, onResult, checkId }) {
+// "/results/42" loads saved check 42 from history; "/results" shows `result`
+function ResultsPage({ user, result, onResult }) {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const { id } = useParams();
+  const checkId = /^\d+$/.test(id ?? "") ? Number(id) : null;
+  const goHome = () => navigate("/");
   const [openNumber, setOpenNumber] = useState(null);
   // { id, message } for the saved check that failed to load
   const [failed, setFailed] = useState({ id: null, message: "" });
@@ -77,9 +79,12 @@ function ResultsPage({ result, onResult, checkId }) {
       <main className="results results--empty">
         <h1 className="results__title">{loadError ? "Can’t show this check" : "Loading check…"}</h1>
         {loadError && <p className="results__time">{loadError}</p>}
-        <Button variant="tonal" onClick={goHome}>
-          Go to home
-        </Button>
+        <div className="results__empty-actions">
+          {loadError && !user && <Button onClick={() => navigate("/login", { state: { from: pathname } })}>Log in</Button>}
+          <Button variant="tonal" onClick={goHome}>
+            Go to home
+          </Button>
+        </div>
       </main>
     );
   }
@@ -125,9 +130,7 @@ function ResultsPage({ result, onResult, checkId }) {
         <Button
           variant="tonal"
           icon={<RefreshIcon />}
-          onClick={() => {
-            window.location.hash = "home";
-          }}
+          onClick={goHome}
         >
           Check another link
         </Button>
@@ -163,8 +166,8 @@ function ResultsPage({ result, onResult, checkId }) {
               />
             ) : (
               <p className="contribution-chart__note">
-                This model reads the link as plain text, so it can’t break the
-                score down by feature.
+                A breakdown isn’t available for this check. It was scored by a
+                model that reads the link as plain text, or by an older model.
               </p>
             )}
           </ChartCard>

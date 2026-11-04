@@ -575,10 +575,16 @@
   font-weight: 500;
 }
 
-/* #results opened before any check */
+/* /results opened before any check */
 .results--empty {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  gap: 8px;
+}
+
+.results__empty-actions {
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
