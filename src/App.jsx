@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { api, getToken, setUnauthorizedHandler } from "./api.js";
 import Footer from "./components/Footer.jsx";
 import Navbar from "./components/Navbar.jsx";
@@ -57,10 +58,16 @@ function App() {
   const [result, setResult] = useState(null);
 
   function toggleTheme() {
-    setCurrentTheme(currentTheme === "light" ? "dark" : "light");
+    const nextTheme = currentTheme === "light" ? "dark" : "light";
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!document.startViewTransition || reduceMotion) {
+      setCurrentTheme(nextTheme);
+      return;
+    }
+    // crossfade this
+    document.startViewTransition(() => flushSync(() => setCurrentTheme(nextTheme)));
   }
-
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = currentTheme;
     localStorage.setItem("theme", currentTheme);
   }, [currentTheme]);
