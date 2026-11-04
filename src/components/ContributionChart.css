@@ -1,0 +1,114 @@
+/* Diverging contributions chart on Results. Raised = error (warm), lowered = primary (cool):
+   validated for colour-blind separation; position (left/right of the centre line) and the legend carry it too. */
+
+.contribution-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.contribution-chart svg {
+  display: block;
+  overflow: visible;
+}
+
+.contribution-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+}
+
+.contribution-chart__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.contribution-chart__swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.contribution-chart__swatch--raised,
+.contribution-chart__bar--raised {
+  background: var(--md-sys-color-error);
+  fill: var(--md-sys-color-error);
+}
+
+.contribution-chart__swatch--lowered,
+.contribution-chart__bar--lowered {
+  background: var(--md-sys-color-primary);
+  fill: var(--md-sys-color-primary);
+}
+
+.contribution-chart__centre {
+  stroke: var(--md-sys-color-outline-variant);
+  stroke-width: 1;
+}
+
+.contribution-chart__row {
+  cursor: pointer;
+  outline: none;
+}
+
+.contribution-chart__hit {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 2;
+}
+
+.contribution-chart__row:hover .contribution-chart__hit {
+  fill: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+}
+
+.contribution-chart__row:focus-visible .contribution-chart__hit {
+  stroke: var(--md-sys-color-primary);
+}
+
+.contribution-chart__row--selected .contribution-chart__hit {
+  fill: var(--md-sys-color-tertiary-container);
+  stroke: var(--md-sys-color-tertiary);
+}
+
+.contribution-chart__label {
+  fill: var(--md-sys-color-on-surface);
+  font-size: 13px;
+}
+
+.contribution-chart__row--selected .contribution-chart__label {
+  fill: var(--md-sys-color-on-tertiary-container);
+}
+
+.contribution-chart__axis {
+  fill: var(--md-sys-color-on-surface-variant);
+  font-size: 12px;
+}
+
+.contribution-chart__readout {
+  min-height: 20px;
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.25px;
+}
+
+.contribution-chart > .button {
+  align-self: flex-start;
+}
+
+.contribution-chart__note {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 14px;
+  line-height: 20px;
+}

@@ -1,5 +1,6 @@
 import Button from "../components/Button.jsx";
 import ChartCard from "../components/ChartCard.jsx";
+import ContributionChart from "../components/ContributionChart.jsx";
 import RiskGauge from "../components/RiskGauge.jsx";
 import {
   CheckCircleIcon,
@@ -9,9 +10,9 @@ import {
   TouchIcon,
   WarningIcon,
 } from "../components/Icons.jsx";
-import { mockExamples } from "../mockData.js";
-import { getReasons, warningMessages } from "../reasons.js";
+import { examplesFor, featureInfo, featureTitle, getReasons, warningMessages } from "../reasons.js";
 import { splitUrl } from "../highlights.js";
+import trainingCharts from "../data/trainingCharts.json";
 import "./ResultsPage.css";
 import { useState } from "react";
 
@@ -37,6 +38,9 @@ const riskStyles = {
   },
 };
 
+// Shown when nothing raised the score: the features the model relies on most
+const TOP_SIGNS = trainingCharts.feature_importance.slice(0, 5).map((row) => row.feature);
+
 function goHome() {
   window.location.hash = "home";
 }
@@ -59,13 +63,21 @@ function ResultsPage({ result }) {
 
   const score = Math.round(result.probability * 1000);
   const risk = riskStyles[result.risk_band];
-  const reasons = getReasons(result.features);
-  const urlPieces = splitUrl(result.url, reasons);
+  const reasons = getReasons(result);
+  const urlPieces = splitUrl(result.url, reasons, result.features);
+  const hasHighlights = urlPieces.some((piece) => piece.number !== null);
   const usesHttp = result.url.toLowerCase().startsWith("http://");
+  const numberOf = Object.fromEntries(reasons.map((reason) => [reason.feature, reason.number]));
 
-  // Called when a highlight or a reason header is selected.
+  // Called when a highlight, a chart bar or a reason header is selected.
   function selectReason(number) {
     setOpenNumber(openNumber === number ? null : number);
+  }
+
+  // From the chart the reason may be off screen, so bring it into view
+  function selectFromChart(number) {
+    setOpenNumber(number);
+    document.getElementById(`reason-${number}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
 
   return (
@@ -102,9 +114,23 @@ function ResultsPage({ result }) {
 
           <ChartCard
             title="What raised this link’s score"
-            description="The flagged features in this link and how much each one counts."
-            placeholder="Placeholder: Flagged features chart for this link"
-          />
+            description="How much each part of this link pushed its score up or down. Longer bars mattered more."
+          >
+            {result.contributions ? (
+              <ContributionChart
+                contributions={result.contributions}
+                features={result.features}
+                numberOf={numberOf}
+                selectedNumber={openNumber}
+                onSelect={selectFromChart}
+              />
+            ) : (
+              <p className="contribution-chart__note">
+                This model reads the link as plain text, so it can’t break the
+                score down by feature.
+              </p>
+            )}
+          </ChartCard>
         </div>
 
         <div className="results__details">
@@ -135,10 +161,14 @@ function ResultsPage({ result }) {
                 ),
               )}
             </p>
-            <p className="link-card__hint">
-              <TouchIcon />
-              Select a highlighted part or a reason below to learn more.
-            </p>
+            {reasons.length > 0 && (
+              <p className="link-card__hint">
+                <TouchIcon />
+                {hasHighlights
+                  ? "Select a highlighted part, a bar or a reason below to learn more."
+                  : "Select a bar or a reason below to learn more."}
+              </p>
+            )}
           </section>
 
           {usesHttp && (
@@ -161,9 +191,19 @@ function ResultsPage({ result }) {
 
           <section className="reasons" aria-label="Reasons for this score">
             {reasons.length === 0 && (
-              <p className="reasons__empty">
-                We didn’t find any common phishing signs in this link.
-              </p>
+              <div className="reasons__empty">
+                <p>
+                  Nothing in this link raised its score. These are the signs our
+                  model relies on most when it spots phishing:
+                </p>
+                <ul className="reasons__signs">
+                  {TOP_SIGNS.map((feature) => (
+                    <li key={feature}>
+                      <strong>{featureTitle(feature)}.</strong> {featureInfo[feature]?.why}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
             {reasons.map((reason) => {
               const isOpen = openNumber === reason.number;
@@ -172,6 +212,7 @@ function ResultsPage({ result }) {
                 <div
                   className={`reason${isOpen ? " reason--open" : ""}`}
                   key={reason.feature}
+                  id={`reason-${reason.number}`}
                 >
                   <button
                     type="button"
@@ -184,7 +225,7 @@ function ResultsPage({ result }) {
                     <span className="reason__text">
                       <span className="reason__title">{reason.title}</span>
                       <span className="reason__description">
-                        {reason.description}
+                        {reason.why}
                       </span>
                     </span>
                     <span className="reason__chevron">
@@ -193,16 +234,22 @@ function ResultsPage({ result }) {
                   </button>
                   {isOpen && (
                     <div className="reason__panel" id={panelId}>
+                      <p className="reason__value">
+                        This link: <strong>{reason.value}</strong>. A typical
+                        safe link: <strong>{reason.typical}</strong>.
+                      </p>
                       <h3 className="examples__title">
-                        Other phishing links with {reason.examplesTitle}
+                        Real phishing links like this one
                       </h3>
                       <ul className="examples">
-                        {(mockExamples[reason.feature] ?? []).map((example) => (
+                        {examplesFor(reason.feature, result.features[reason.feature]).map((example) => (
                           <li className="example" key={example.url}>
                             <span className="example__url">
-                              {splitUrl(example.url, [
-                                { feature: reason.feature, number: 1 },
-                              ]).map((piece, index) => (
+                              {splitUrl(
+                                example.url,
+                                [{ feature: reason.feature, number: 1 }],
+                                example,
+                              ).map((piece, index) => (
                                 <span
                                   key={index}
                                   className={
@@ -213,7 +260,6 @@ function ResultsPage({ result }) {
                                 </span>
                               ))}
                             </span>
-                            <span className="example__note">{example.note}</span>
                           </li>
                         ))}
                       </ul>

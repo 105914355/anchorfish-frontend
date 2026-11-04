@@ -1,52 +1,96 @@
-// Finds the part of the URL behind each reason, so Results can highlight it
-// like Figma. The backend doesn't send positions, so each rule's feature has
-// a pattern here that finds its part in the URL text.
+// Finds the part of the URL behind each reason, so Results can highlight it.
+// The backend doesn't send positions, so each feature names either a part of
+// the URL (subdomain, site name, ending, path...) or a pattern to find.
+// Whole-link features (length, randomness, share of numbers) get no highlight.
 
-const patterns = {
-  is_ip_host: /\b\d{1,3}(?:\.\d{1,3}){3}\b/,
-  has_at_symbol: /@/,
-  https_in_hostname: /(?<=[.-])https|https(?=[.-])/i,
-  domain_has_punycode: /xn--[a-z0-9-]+/i,
-  root_domain_has_number: /[a-z]+\d[a-z\d]*/i,
-  num_sensitive_words:
-    /login|signin|secure|verify|account|update|confirm|password|banking/i,
-  tld_is_commonly_abused: /\.[a-z]{2,}(?=[/:?#]|$)/i,
-  // The site name: the part in brackets is what gets highlighted.
-  is_known_shortener: /^(?:[a-z]+:\/\/)?([^/?#@]+)/i,
-  has_malicious_file_extension:
-    /\.(?:exe|apk|scr|msi|bat|jar|dmg|zip)(?=[?#]|$)/i,
+// Same words as model-backend/features/sens_words.py
+const SENSITIVE_WORDS =
+  /security|secure|account|banking|bank|autologin|sign-in|signin|login|password|billing|authentication|authenticate|credentials|verification|verify|wallet|update|payment/i;
+
+const featurePart = {
+  path_level: "path", path_length: "path", path_entropy: "path", slash_count: "path",
+  query_length: "query", num_query_components: "query", query_entropy: "query",
+  subdomain_count: "subdomain", subdomain_length: "subdomain", subdomain_max_label_length: "subdomain",
+  subdomain_entropy: "subdomain", subdomain_digit_ratio: "subdomain", subdomain_hyphen_count: "subdomain",
+  subdomain_has_punycode: "subdomain", subdomain_has_embedded_tld: "subdomain",
+  tld_count: "tld", tld_length: "tld", tld_is_commonly_abused: "tld", tld_is_common: "tld",
+  root_domain_length: "root", root_domain_has_hyphen: "root", root_domain_hyphen_count: "root",
+  root_domain_has_number: "root", root_domain_number_count: "root", root_domain_entropy: "root",
+  root_domain_has_punycode: "root", root_domain_digit_ratio: "root", brand_edit_distance: "root",
+  host_entropy: "host", host_length: "host", is_ip_host: "host", domain_has_punycode: "host",
+  is_known_shortener: "host", has_non_standard_port: "port",
 };
 
+const featurePattern = {
+  double_slash_path: /(?<!:|^)\/\//,
+  question_mark_count: /\?/,
+  ampersand_count: /&/,
+  underscore_count: /_/,
+  hash_count: /#/,
+  percent_count: /%[0-9a-f]{2}/i,
+  tilde_count: /~/,
+  at_count: /@/,
+  has_at_symbol: /@/,
+  https_in_hostname: /(?<=[.-])https|https(?=[.-])/i,
+  num_sensitive_words: SENSITIVE_WORDS,
+  has_malicious_file_extension: /\.[a-z0-9]{2,4}(?=[?#]|$)/i,
+};
+
+const URL_PARTS =
+  /^(?<scheme>[a-z][a-z0-9+.-]*:\/\/)?(?<user>[^@/?#]*@)?(?<host>[^/:?#]*)(?<port>:\d+)?(?<path>\/[^?#]*)?(?<query>\?[^#]*)?/i;
+
+// { host: [start, end], subdomain: [...], ... } for one URL.
+// root_domain and tld come from the backend's features (e.g. "harbourbank", "co.uk").
+function partRanges(url, { root_domain: root, tld }) {
+  const groups = URL_PARTS.exec(url)?.groups ?? {};
+  const ranges = {};
+  let position = 0;
+  for (const name of ["scheme", "user", "host", "port", "path", "query"]) {
+    const text = groups[name] ?? "";
+    if (text) ranges[name] = [position, position + text.length];
+    position += text.length;
+  }
+  const host = groups.host ?? "";
+  const siteName = root && tld ? `${root}.${tld}` : "";
+  if (ranges.host && siteName && host.toLowerCase().endsWith(siteName.toLowerCase())) {
+    const [hostStart, hostEnd] = ranges.host;
+    const siteStart = hostEnd - siteName.length;
+    ranges.root = [siteStart, siteStart + root.length];
+    ranges.tld = [hostEnd - tld.length, hostEnd];
+    const subStart = host.toLowerCase().startsWith("www.") ? hostStart + 4 : hostStart;
+    if (siteStart - 1 > subStart) ranges.subdomain = [subStart, siteStart - 1];
+  }
+  return ranges;
+}
+
+function findRange(url, feature, ranges) {
+  if (featurePart[feature]) return ranges[featurePart[feature]] ?? null;
+  const match = featurePattern[feature]?.exec(url);
+  return match ? [match.index, match.index + match[0].length] : null;
+}
+
 // Returns where each reason's part is: [{ number, start, end }], in URL order.
-// Reasons with no match, or that overlap an earlier highlight, are skipped.
-function findHighlights(url, reasons) {
-  const found = [];
+// Reasons are ranked, so when two overlap the higher-ranked one keeps its spot.
+function findHighlights(url, reasons, features) {
+  const ranges = partRanges(url, features);
+  const taken = [];
   for (const reason of reasons) {
-    const pattern = patterns[reason.feature];
-    const match = pattern ? pattern.exec(url) : null;
-    if (match) {
-      // If the pattern has a part in brackets, highlight only that part.
-      const text = match[1] ?? match[0];
-      const start = match.index + match[0].indexOf(text);
-      found.push({ number: reason.number, start, end: start + text.length });
+    const range = findRange(url, reason.feature, ranges);
+    if (!range) continue;
+    const [start, end] = range;
+    if (taken.every((other) => end <= other.start || start >= other.end)) {
+      taken.push({ number: reason.number, start, end });
     }
   }
-  found.sort((a, b) => a.start - b.start);
-
-  const highlights = [];
-  for (const item of found) {
-    const last = highlights[highlights.length - 1];
-    if (!last || item.start >= last.end) highlights.push(item);
-  }
-  return highlights;
+  return taken.sort((a, b) => a.start - b.start);
 }
 
 // Splits the URL into pieces for display:
 // [{ text: "http://", number: null }, { text: "harb0urbank", number: 1 }, ...]
-export function splitUrl(url, reasons) {
+export function splitUrl(url, reasons, features) {
   const pieces = [];
   let position = 0;
-  for (const { number, start, end } of findHighlights(url, reasons)) {
+  for (const { number, start, end } of findHighlights(url, reasons, features)) {
     if (start > position) {
       pieces.push({ text: url.slice(position, start), number: null });
     }

@@ -269,6 +269,37 @@
   line-height: 20px;
 }
 
+.reasons__empty p {
+  margin: 0 0 12px;
+}
+
+/* Top signs list when nothing raised the score */
+.reasons__signs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+.reasons__signs strong {
+  color: var(--md-sys-color-on-surface);
+  font-weight: 500;
+}
+
+/* "This link: 3. A typical safe link: 0." above the examples */
+.reason__value {
+  margin: 0 0 12px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.reason__value strong {
+  color: var(--md-sys-color-on-surface);
+  font-weight: 500;
+}
+
 .reason + .reason {
   border-top: 1px solid var(--md-sys-color-outline-variant);
 }
