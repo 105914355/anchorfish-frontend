@@ -82,7 +82,7 @@ function AccountPage({ user, onLogOut, onSnackbar }) {
   return (
     <main className="account">
       <header className="account__profile">
-        <Avatar size={72} />
+        <Avatar name={user.username} size={72} />
         <div className="account__who">
           <h1 className="account__name">{user.username}</h1>
           <p className="account__meta">

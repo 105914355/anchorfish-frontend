@@ -1,12 +1,13 @@
-import { PersonIcon } from "./Icons.jsx";
+import { Blobatar } from "@blobatar/react";
+import "blobatar/motion.css";
 import "./Avatar.css";
 
-// Figma "Avatar/Default" (67:301): the same default picture for every account.
+// A blobatar drawn from the username: the same name always gets the same face.
 // Decorative: put it inside a labelled link or next to the username.
-function Avatar({ size = 40 }) {
+function Avatar({ name, size = 40 }) {
   return (
     <span className="avatar" style={{ "--avatar-size": `${size}px` }} aria-hidden="true">
-      <PersonIcon />
+      <Blobatar name={name} size={size} background="circle" animate="hover" />
     </span>
   );
 }

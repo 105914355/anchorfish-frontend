@@ -32,7 +32,7 @@ function Navbar({ onToggleTheme, currentTheme, user }) {
         {/* Logged in: the avatar links to Account. Logged out: Log in. */}
         {user ? (
           <NavLink className="avatar-link" to="/account" aria-label="Your account">
-            <Avatar />
+            <Avatar name={user.username} />
           </NavLink>
         ) : (
           <Link className="login-button" to="/login" state={{ from: pathname }}>
