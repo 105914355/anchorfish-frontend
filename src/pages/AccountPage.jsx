@@ -4,6 +4,7 @@ import Avatar from "../components/Avatar.jsx";
 import Button from "../components/Button.jsx";
 import IconButton from "../components/IconButton.jsx";
 import { ChevronRightIcon, DeleteIcon } from "../components/Icons.jsx";
+import ModelPicker from "../components/ModelPicker.jsx";
 import RiskChip from "../components/RiskChip.jsx";
 import SortableTh from "../components/SortableTh.jsx";
 import {
@@ -94,6 +95,18 @@ function AccountPage({ user, onLogOut, onSnackbar }) {
           Log out
         </Button>
       </header>
+
+      {user.role === "admin" && (
+        <section className="account__admin">
+          <h2 className="account__section-title" id="model-title">
+            Model
+          </h2>
+          <p className="account__section-text">
+            The model that checks every link, for all users.
+          </p>
+          <ModelPicker onSnackbar={onSnackbar} />
+        </section>
+      )}
 
       <h2 className="account__section-title" id="history-title">
         Checked links

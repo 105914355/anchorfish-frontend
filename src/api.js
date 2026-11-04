@@ -122,6 +122,8 @@ async function request(path, { method = "GET", body, signal, timeoutMs = TIMEOUT
 export const api = {
   health: () => request("/api/health"),
   model: () => request("/api/model"),
+  models: () => request("/api/models"), // Admin only: [{ name, threshold, active }]
+  switchModel: (name) => request("/api/model", { method: "PUT", body: { name } }), // Admin only -> ModelInfo
   check: (url, { signal } = {}) => request("/api/check", { method: "POST", body: { url }, signal }), // One URL -> CheckResult
   checkBatch: (urls, { signal } = {}) => request("/api/check/batch", { method: "POST", body: { urls }, signal, timeoutMs: BATCH_TIMEOUT_MS }), // Up to 100 URLs -> CheckResult[] in the same order.
   register: (username, password) => request("/api/register", { method: "POST", body: { username, password } }),

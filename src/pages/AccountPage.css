@@ -63,6 +63,10 @@
   margin-bottom: 16px;
 }
 
+.account__admin {
+  margin-bottom: 40px;
+}
+
 .history-empty {
   margin: 0;
   padding: 24px;

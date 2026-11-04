@@ -1,0 +1,56 @@
+/* Admin model picker: a card holding an outlined select (reuses TextField's look) and a Save button */
+
+.model-picker {
+  --text-field-label-bg: var(--md-sys-color-surface-container-low); /* label sits on the card */
+
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin: 0;
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container-low);
+}
+
+.model-picker--message {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.model-picker__field {
+  max-width: 400px;
+}
+
+/* The select fills the box; the chevron is drawn on top so the native arrow is hidden */
+.model-picker__select {
+  appearance: none;
+  cursor: pointer;
+  padding-right: 32px;
+  margin-right: -32px;
+}
+
+.model-picker__select:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.model-picker__select option {
+  color: var(--md-sys-color-on-surface);
+  background: var(--md-sys-color-surface-container);
+}
+
+.model-picker__chevron {
+  pointer-events: none;
+}
+
+@media (max-width: 760px) {
+  .model-picker {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .model-picker__field {
+    max-width: none;
+  }
+}
