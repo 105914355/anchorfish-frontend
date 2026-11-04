@@ -1,29 +1,19 @@
+.auth-page {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+}
+
 .auth-dialog {
-  width: min(440px, calc(100vw - 32px));
-  max-width: none;
-  padding: 40px 40px 14px;
-  border-radius: 28px 28px 0 0;
+  width: min(440px, 100%);
+  padding: 40px 40px 24px;
+  border-radius: 28px;
+  color: var(--md-sys-color-on-surface);
   background: var(--md-sys-color-surface-container);
-}
-
-.auth-dialog[open] {
-  gap: 0;
-}
-
-.auth-dialog::backdrop {
-  background: transparent;
-}
-
-.auth-dialog > .dialog__title {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-}
-
-.auth-dialog__content {
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.3),
+    0 4px 8px 3px rgba(0, 0, 0, 0.15);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -47,6 +37,30 @@
   font-size: 24px;
   font-weight: 400;
   line-height: 32px;
+}
+
+.auth-dialog .text-field__supporting {
+  transition:
+    opacity 200ms ease,
+    transform 200ms cubic-bezier(0.2, 0, 0, 1),
+    visibility 200ms;
+}
+
+.auth-dialog--login .text-field__supporting {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+.auth-dialog__title,
+.auth-dialog__description {
+  animation: auth-swap 200ms ease;
+}
+
+@keyframes auth-swap {
+  from {
+    opacity: 0.4;
+  }
 }
 
 .auth-dialog__description {
@@ -125,8 +139,10 @@
   line-height: 20px;
 }
 
+/* Own line, centred, so "Log in" and "Sign up" sit in the same spot */
 .auth-dialog__switch a {
-  margin-left: 8px;
+  display: block;
+  margin-top: 4px;
   color: var(--md-sys-color-primary);
   font-weight: 500;
   text-decoration: none;
@@ -138,8 +154,6 @@
 
 @media (max-width: 600px) {
   .auth-dialog {
-    width: calc(100vw - 24px);
-    max-height: calc(100svh - 24px);
     padding: 28px 20px 20px;
     border-radius: 24px;
   }
@@ -148,7 +162,9 @@
     margin-top: 12px;
   }
 
+  /* Signup's line wraps here, so keep two lines in both modes */
   .auth-dialog__description {
+    min-height: 40px;
     font-size: 14px;
   }
 

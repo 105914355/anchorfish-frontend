@@ -2,7 +2,6 @@ import { useState } from "react";
 import { api, ApiError, friendlyMessage } from "../api.js";
 import anchorfishLogo from "../assets/Anchorfish.svg";
 import Button from "./Button.jsx";
-import Dialog from "./Dialog.jsx";
 import IconButton from "./IconButton.jsx";
 import {
   LockIcon,
@@ -62,27 +61,9 @@ function AuthDialog({ mode, onLogIn }) {
     }
   }
 
-  function closeDialog() {
-    window.location.hash = "home";
-  }
-
-  function handleDialogKeyDown(event) {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      closeDialog();
-    }
-  }
-
   return (
-    <Dialog
-      className="dialog auth-dialog"
-      open
-      title={title}
-      onClose={closeDialog}
-      onKeyDown={handleDialogKeyDown}
-      aria-label={title}
-    >
-      <div className="auth-dialog__content">
+    <main className="auth-page">
+      <section className={`auth-dialog auth-dialog--${mode}`} aria-label={title}>
         <a
           className="auth-dialog__home"
           href="#home"
@@ -90,8 +71,8 @@ function AuthDialog({ mode, onLogIn }) {
         >
           <img className="auth-dialog__logo" src={anchorfishLogo} alt="" />
         </a>
-        <h1 className="auth-dialog__title">{title}</h1>
-        <p className="auth-dialog__description">{description}</p>
+        <h1 className="auth-dialog__title" key={title}>{title}</h1>
+        <p className="auth-dialog__description" key={description}>{description}</p>
 
         <form className="auth-dialog__form" onSubmit={handleSubmit}>
           <TextField
@@ -100,9 +81,7 @@ function AuthDialog({ mode, onLogIn }) {
             type="text"
             autoComplete="username"
             placeholder={isSignup ? "Choose a username" : ""}
-            supportingText={
-              isSignup ? "3–32 letters, numbers or underscores." : ""
-            }
+            supportingText="3–32 letters, numbers or underscores."
             pattern={isSignup ? USERNAME_PATTERN : undefined}
             leading={<PersonIcon />}
             required
@@ -113,7 +92,7 @@ function AuthDialog({ mode, onLogIn }) {
             type={passwordVisible ? "text" : "password"}
             autoComplete={isSignup ? "new-password" : "current-password"}
             placeholder={isSignup ? "••••••••" : ""}
-            supportingText={isSignup ? `At least ${PASSWORD_MIN_LENGTH} characters.` : ""}
+            supportingText={`At least ${PASSWORD_MIN_LENGTH} characters.`}
             leading={<LockIcon />}
             trailing={
               <IconButton
@@ -136,12 +115,12 @@ function AuthDialog({ mode, onLogIn }) {
 
         <p className="auth-dialog__switch">
           {isSignup ? "Already have an account?" : "Don’t have an account?"}{" "}
-          <a href={isSignup ? "#login" : "#signup"}>
+          <a href={isSignup ? "#login" : "#signup"} onClick={() => setNotice("")}>
             {isSignup ? "Log in" : "Sign up"}
           </a>
         </p>
-      </div>
-    </Dialog>
+      </section>
+    </main>
   );
 }
 

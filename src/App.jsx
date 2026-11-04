@@ -10,8 +10,7 @@ import ResultsPage from "./pages/ResultsPage.jsx";
 import AccountPage from "./pages/AccountPage.jsx";
 import BatchResultsPage from "./pages/BatchResultsPage.jsx";
 import CantLoadPage from "./pages/CantLoadPage.jsx";
-import LoginPage from "./pages/LoginPage.jsx";
-import SignupPage from "./pages/SignupPage.jsx";
+import AuthPage from "./pages/AuthPage.jsx";
 import "./App.css";
 
 const pages = {
@@ -22,8 +21,8 @@ const pages = {
   account: AccountPage,
   batch: BatchResultsPage,
   "cant-load": CantLoadPage,
-  login: LoginPage,
-  signup: SignupPage,
+  login: AuthPage,
+  signup: AuthPage,
 };
 
 // "#results/42" -> page "results", check id 42
@@ -115,6 +114,7 @@ function App() {
     <div className="app-shell">
       <Navbar activePage={currentPage} onToggleTheme={toggleTheme} currentTheme={currentTheme} user={user} />
       <Page
+        page={currentPage}
         user={user}
         onLogIn={logIn}
         onLogOut={logOut}
