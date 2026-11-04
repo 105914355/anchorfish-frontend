@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import useWidth from "./useWidth.js";
 import { scaleBand, scaleLinear } from "d3";
 import Button from "./Button.jsx";
 import { featureTitle, formatFeatureValue } from "../reasons.js";
@@ -28,17 +29,6 @@ function barPath(x0, x1, y, height) {
     `H ${x0}`,
     "Z",
   ].join(" ");
-}
-
-function useWidth() {
-  const ref = useRef(null);
-  const [width, setWidth] = useState(0);
-  useEffect(() => {
-    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
-    observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
-  return [ref, width];
 }
 
 function describe(row) {

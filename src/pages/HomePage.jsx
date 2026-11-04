@@ -9,6 +9,12 @@ import {
 } from "../components/Icons.jsx";
 import Button from "../components/Button.jsx";
 import ChartCard from "../components/ChartCard.jsx";
+import {
+  ClassBalanceChart,
+  ClusterChart,
+  FeatureImportanceChart,
+  UrlLengthChart,
+} from "../components/TrainingCharts.jsx";
 import NoResultCard from "../components/NoResultCard.jsx";
 import ProcessingCard from "../components/ProcessingCard.jsx";
 import Snackbar from "../components/Snackbar.jsx";
@@ -22,28 +28,26 @@ const charts = [
   {
     id: "class-balance",
     title: "Phishing vs legitimate links",
-    description: "How many links of each kind the model learned from.",
-    placeholder: "Placeholder: Class balance bar chart from the notebook",
+    description: "How many links of each kind are in our dataset.",
+    Chart: ClassBalanceChart,
   },
   {
     id: "feature-importance",
     title: "Which URL features matter most",
-    description: "The features that push a link's score up or down the most.",
-    placeholder: "Placeholder: Feature importance chart from the notebook",
+    description: "The 10 features the model leans on most. Longer bars mattered more.",
+    Chart: FeatureImportanceChart,
   },
   {
     id: "url-length",
     title: "URL length: phishing vs legitimate",
-    description:
-      "Phishing links tend to be longer. See how the two groups compare.",
-    placeholder: "Placeholder: Length distribution histogram from the notebook",
+    description: "Share of each group at each length. Phishing links are more often very short or very long.",
+    Chart: UrlLengthChart,
   },
   {
     id: "clusters",
     title: "How links group together",
-    description:
-      "Links clustered by their features, coloured by phishing or legitimate.",
-    placeholder: "Placeholder: Cluster scatter plot (k-means) from the notebook",
+    description: "Links grouped by their features (k-means), coloured by phishing or legitimate.",
+    Chart: ClusterChart,
   },
 ];
 
@@ -267,13 +271,10 @@ function HomePage({ user = null, onResult, onBatchDone }) {
             Phished. Hover or tap a chart to explore it.
           </p>
           <div className="chart-grid">
-            {charts.map((chart) => (
-              <ChartCard
-                key={chart.id}
-                title={chart.title}
-                description={chart.description}
-                placeholder={chart.placeholder}
-              />
+            {charts.map(({ id, title, description, Chart }) => (
+              <ChartCard key={id} title={title} description={description}>
+                <Chart />
+              </ChartCard>
             ))}
           </div>
         </div>
