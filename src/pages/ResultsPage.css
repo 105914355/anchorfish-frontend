@@ -584,12 +584,6 @@
   gap: 8px;
 }
 
-.results__empty-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
 /* Back to the list this check was opened from. Pulls left so the arrow lines up with the title. */
 .results__back {
   margin-left: -12px;

@@ -52,7 +52,7 @@ function fromHistory(item) {
 
 // result: the CheckResult from POST /api/check, or a saved check
 // "/results/42" loads saved check 42 from history; "/results" shows `result`
-function ResultsPage({ user, result, onResult }) {
+function ResultsPage({ result, onResult, onSnackbar }) {
   const navigate = useNavigate();
   const { pathname, state } = useLocation();
   const { id } = useParams();
@@ -67,9 +67,6 @@ function ResultsPage({ user, result, onResult }) {
     </div>
   );
   const [openNumber, setOpenNumber] = useState(null);
-  // { id, message } for the saved check that failed to load
-  const [failed, setFailed] = useState({ id: null, message: "" });
-  const loadError = failed.id === checkId ? failed.message : "";
   const needsLoad = checkId !== null && result?.id !== checkId;
 
   useEffect(() => {
@@ -79,22 +76,28 @@ function ResultsPage({ user, result, onResult }) {
       .then((item) => onResult(fromHistory(item)))
       .catch((error) => {
         console.error(`Couldn't load check ${checkId}`, error);
-        setFailed({ id: checkId, message: error.status === 401 ? "Log in to see this check." : friendlyMessage(error) });
+        // Never leave a dead-end page: logged out goes to login (and back here after), anything else goes home
+        if (error.status === 401) {
+          navigate("/login", { replace: true, state: { from: pathname, reason: "Log in to see this check." } });
+          return;
+        }
+        navigate("/", { replace: true });
+        onSnackbar(error.status === 404 ? "We couldn’t find that check. It may have been deleted." : friendlyMessage(error));
       });
-  }, [needsLoad, checkId, onResult]);
+  }, [needsLoad, checkId, onResult, onSnackbar, navigate, pathname]);
+
+  // A highlight, bar or reason can open a reason that's off screen, so bring it
+  // into view. Runs after render so the opened panel counts too.
+  useEffect(() => {
+    if (openNumber === null) return;
+    document.getElementById(`reason-${openNumber}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [openNumber]);
 
   if (needsLoad) {
     return (
       <main className="results results--empty">
         {backButton}
-        <h1 className="results__title">{loadError ? "Can’t show this check" : "Loading check…"}</h1>
-        {loadError && <p className="results__time">{loadError}</p>}
-        <div className="results__empty-actions">
-          {loadError && !user && <Button onClick={() => navigate("/login", { state: { from: pathname } })}>Log in</Button>}
-          <Button variant="tonal" onClick={goHome}>
-            Go to home
-          </Button>
-        </div>
+        <h1 className="results__title">Loading check…</h1>
       </main>
     );
   }
@@ -123,12 +126,6 @@ function ResultsPage({ user, result, onResult }) {
   // Called when a highlight, a chart bar or a reason header is selected.
   function selectReason(number) {
     setOpenNumber(openNumber === number ? null : number);
-  }
-
-  // From the chart the reason may be off screen, so bring it into view
-  function selectFromChart(number) {
-    setOpenNumber(number);
-    document.getElementById(`reason-${number}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
 
   return (
@@ -174,7 +171,7 @@ function ResultsPage({ user, result, onResult }) {
                 features={result.features}
                 numberOf={numberOf}
                 selectedNumber={openNumber}
-                onSelect={selectFromChart}
+                onSelect={setOpenNumber}
               />
             ) : (
               <p className="contribution-chart__note">
