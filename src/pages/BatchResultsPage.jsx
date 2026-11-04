@@ -8,7 +8,8 @@ import {
   WarningIcon,
 } from "../components/Icons.jsx";
 import RiskChip from "../components/RiskChip.jsx";
-import { toScore } from "../format.js";
+import { formatDateTime, toScore } from "../format.js";
+import { Link, useNavigate } from "react-router";
 import "./AccountPage.css"; // reuses the .history table styles
 import "./BatchResultsPage.css";
 
@@ -22,12 +23,11 @@ const filters = [
   { id: "low", label: "low risk", Icon: CheckCircleIcon },
 ];
 
-function goHome() {
-  window.location.hash = "home";
-}
-
-// batch: { fileName, results: [{ url, probability }] } from App, or null.
-function BatchResultsPage({ batch }) {
+// batch: { fileName, results, unchecked, failure, checkedAt } from App, or null.
+// Saved rows (logged in) open their saved check, which has the full breakdown.
+function BatchResultsPage({ batch, onResult }) {
+  const navigate = useNavigate();
+  const goHome = () => navigate("/");
   const [activeFilter, setActiveFilter] = useState("all");
   const [showAll, setShowAll] = useState(false);
 
@@ -69,14 +69,21 @@ function BatchResultsPage({ batch }) {
         <div className="batch-results__heading">
           <h1 className="batch-results__title">Batch results</h1>
           <p className="batch-results__meta">
-            {batch.fileName} · {rows.length} {rows.length === 1 ? "link" : "links"} · Checked
-            just now
+            {batch.fileName} · {rows.length} {rows.length === 1 ? "link" : "links"} · Checked{" "}
+            {formatDateTime(batch.checkedAt)}
           </p>
         </div>
         <Button variant="tonal" icon={<RefreshIcon />} onClick={goHome}>
           Check another list
         </Button>
       </header>
+
+      {batch.unchecked > 0 && (
+        <p className="results__note" role="status">
+          <WarningIcon />
+          {batch.unchecked} {batch.unchecked === 1 ? "link wasn’t" : "links weren’t"} checked. {batch.failure}
+        </p>
+      )}
 
       <div className="batch-filters" role="group" aria-label="Filter by risk">
         {filters.map(({ id, label, Icon }) => {
@@ -117,9 +124,13 @@ function BatchResultsPage({ batch }) {
           {visibleRows.map((row) => (
             <tr key={row.url}>
               <td className="history__link">
-                <a className="history__open" href="#results">
+                <Link
+                  className="history__open"
+                  to={row.id ? `/results/${row.id}` : "/results"}
+                  onClick={row.id ? undefined : () => onResult(row)}
+                >
                   {row.url}
-                </a>
+                </Link>
               </td>
               <td className="history__result">
                 <RiskChip band={row.band} />

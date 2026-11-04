@@ -16,10 +16,10 @@ import UrlLengthChart from "../components/charts/UrlLengthChart.jsx";
 import "../components/charts/charts.css";
 import NoResultCard from "../components/NoResultCard.jsx";
 import ProcessingCard from "../components/ProcessingCard.jsx";
-import Snackbar from "../components/Snackbar.jsx";
 import TimeoutPage from "./TimeoutPage.jsx";
 import TextField from "../components/TextField.jsx";
 import UploadButton from "../components/UploadButton.jsx";
+import { useNavigate } from "react-router";
 import "./HomePage.css";
 
 // The four chart cards in the data section, in page order.
@@ -55,20 +55,16 @@ const charts = [
 // progress; batch per chunk
 const BATCH_CHUNK_SIZE = 10;
 
-function goTo(page) {
-  window.location.hash = page;
-}
-
 // user: the logged-in user, or null (passed down from App).
 // onResult(result): gives App the CheckResult for the Results page
 // onBatchDone(batch): gives App the finished batch for the Batch results page.
-function HomePage({ user = null, onResult, onBatchDone }) {
+// onSnackbar(message, action): shows App's snackbar, which outlives this page.
+function HomePage({ user = null, onResult, onBatchDone, onSnackbar }) {
+  const navigate = useNavigate(); // keeps working after Home unmounts, so a finished batch can still go to /batch
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
   // "idle", "checking" (processing card), "no-result" or "timeout"
   const [status, setStatus] = useState("idle");
-  const [snackbarMessage, setSnackbarMessage] = useState("");
-  const [snackbarAction, setSnackbarAction] = useState(null); // { label, onAction } or null
   // The batch being checked: { fileName, links, checked } or null
   const [batchJob, setBatchJob] = useState(null);
   const [isCheckingOpen, setIsCheckingOpen] = useState(false);
@@ -83,25 +79,23 @@ function HomePage({ user = null, onResult, onBatchDone }) {
     setIsCheckingOpen(open);
   }
 
-  function showSnackbar(message, action = null) {
-    setSnackbarAction(action);
-    setSnackbarMessage(message);
-  }
-
   // Called with the link read from a QR code (design-handoff.md section 6).
   function handleQrLink(link) {
     setUrl(link);
     setError("");
     setStatus("idle");
-    showSnackbar("Link found in your QR code. Check it's the one you expected.");
+    onSnackbar("Link found in your QR code. Check it's the one you expected.");
   }
 
-  // Checks the links in chunks\
+  // Checks the links in chunks. If a chunk fails, the links already checked
+  // are still shown, with a note about the rest.
+  // This keeps running if the user leaves Home; App's snackbar tells them when it's done.
   async function startBatch(links, fileName) {
     setBatchJob({ fileName, links, checked: 0 });
     setCheckingOpen(true);
 
     let results = [];
+    let failure = "";
     try {
       for (let start = 0; start < links.length; start += BATCH_CHUNK_SIZE) {
         const chunk = links.slice(start, start + BATCH_CHUNK_SIZE);
@@ -112,19 +106,24 @@ function HomePage({ user = null, onResult, onBatchDone }) {
       }
     } catch (error) {
       console.error("Batch check failed", error);
-      setBatchJob(null);
-      setCheckingOpen(false);
-      showSnackbar(`We couldn't check your links. ${friendlyMessage(error)}`);
+      failure = friendlyMessage(error);
+    }
+
+    const wasWatching = isCheckingOpenRef.current;
+    setBatchJob(null);
+    setCheckingOpen(false);
+    if (results.length === 0) {
+      onSnackbar(`We couldn't check your links. ${failure}`);
       return;
     }
 
-    onBatchDone({ fileName, results });
-    setBatchJob(null);
-    if (isCheckingOpenRef.current) {
-      setCheckingOpen(false);
-      goTo("batch");
+    const unchecked = links.length - results.length;
+    onBatchDone({ fileName, results, unchecked, failure, checkedAt: new Date().toISOString() });
+    if (wasWatching) {
+      navigate("/batch");
     } else {
-      showSnackbar("Your batch results are ready.", { label: "View", onAction: () => goTo("batch") });
+      const message = unchecked > 0 ? `Some of your links couldn't be checked.` : "Your batch results are ready.";
+      onSnackbar(message, { label: "View", onAction: () => navigate("/batch") });
     }
   }
 
@@ -137,14 +136,14 @@ function HomePage({ user = null, onResult, onBatchDone }) {
     try {
       const result = await api.check(link, { signal: controller.signal });
       onResult(result);
-      goTo("results");
+      navigate(result.id ? `/results/${result.id}` : "/results"); // saved checks get a link that survives a reload
     } catch (error) {
       if (error.kind === "aborted") return; // cancelled on purpose
       console.error("Check failed", error);
       if (error.kind === "timeout") {
         setStatus("timeout");
       } else if (error.kind === "network" || error.status >= 500) {
-        goTo("cant-load");
+        navigate("/cant-load");
       } else if (error.status === 422) {
         setStatus("no-result"); // the backend couldn't score this link
       } else {
@@ -280,18 +279,6 @@ function HomePage({ user = null, onResult, onBatchDone }) {
           </div>
         </div>
       </section>
-
-      {snackbarMessage && (
-        <Snackbar
-          message={snackbarMessage}
-          actionLabel={snackbarAction?.label}
-          onAction={snackbarAction?.onAction}
-          onDismiss={() => {
-            setSnackbarMessage("");
-            setSnackbarAction(null);
-          }}
-        />
-      )}
 
       {batchJob && (
         <BatchCheckingDialog
