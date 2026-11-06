@@ -1,20 +1,20 @@
 import { useState } from "react";
 import useChartBox from "./charts/useChartBox.js";
-import { scaleBand, scaleLinear } from "d3";
 import Button from "./Button.jsx";
 import { featureTitle, formatFeatureValue } from "../reasons.js";
 import "./ContributionChart.css";
 
 // Diverging bar chart of the backend's `contributions`: bars right of the
-// centre line raised the risk, bars left of it lowered it. Selecting a
-// "raised" bar opens the matching reason below the chart.
+// centre line raised the risk, bars left of it lowered it. Each label sits on
+// the other side of the centre line from its bar, so the two never meet.
+// Selecting a "raised" bar opens the matching reason below the chart.
 
 const TOP = 8;            // bars shown before "Show all"
-const ROW = 36;           // px per bar row (label beside the bar)
-const ROW_STACKED = 52;   // px per bar row when the label sits above the bar
+const ROW = 36;           // px per row with a one-line label
+const LINE = 16;          // px per label line when a label wraps
 const BAR = 16;           // bar thickness (<= 24px)
-const LABEL_X = 8;        // labels start 8px in from the row's edge
-const LABEL_GAP = 16;     // space between the label column and the bars
+const GAP = 12;           // space between a label and the centre line
+const PAD = 4;            // space kept clear at the chart's left and right edges
 const RADIUS = 4;         // rounded data end, square at the centre line
 
 // Width of a label as the SVG will draw it (13px Roboto Flex, see the CSS).
@@ -28,6 +28,49 @@ function textWidth(text) {
 
 function labelText(row) {
   return `${row.number !== null ? `${row.number}. ` : ""}${row.title}`;
+}
+
+// Splits a label into lines no wider than maxWidth, breaking at spaces.
+// Short labels come back as a single line.
+function wrapLabel(text, maxWidth) {
+  const lines = [];
+  let line = "";
+  for (const word of text.split(" ")) {
+    const attempt = line ? `${line} ${word}` : word;
+    if (line && textWidth(attempt) > maxWidth) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = attempt;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+// Where the centre line goes, and how much room each side's labels get.
+// Labels of raised bars sit on the left, labels of lowered bars on the right.
+// The centre stays in the middle when everything fits, moves over just enough
+// when one side's names are longer, and only as a last resort are labels
+// wrapped onto two lines.
+function layout(all, width) {
+  const longestLeft = Math.max(0, ...all.filter((row) => row.change > 0).map((row) => textWidth(labelText(row))));
+  const longestRight = Math.max(0, ...all.filter((row) => row.change <= 0).map((row) => textWidth(labelText(row))));
+  const needLeft = longestLeft + GAP + PAD;
+  const needRight = longestRight + GAP + PAD;
+
+  let centre;
+  if (needLeft + needRight <= width) {
+    centre = Math.min(Math.max(width / 2, needLeft), width - needRight);
+  } else {
+    // Not enough room: share the width in proportion, keeping some room for bars
+    centre = Math.min(Math.max((width * needLeft) / (needLeft + needRight), width * 0.3), width * 0.7);
+  }
+  return {
+    centre,
+    leftRoom: centre - GAP - PAD,          // max label width on the left
+    rightRoom: width - centre - GAP - PAD, // max label width on the right
+  };
 }
 
 // A bar from the centre line (x0) to x1, rounded only at the far end
@@ -68,19 +111,31 @@ function ContributionChart({ contributions, features, numberOf, selectedNumber, 
   }));
   const rows = showAll ? all : all.slice(0, TOP);
 
-  // Labels go in a column beside the bars when the longest name fits in
-  // under 45% of the width; otherwise each label sits above its bar.
-  // Measured over every row (not just the visible ones), so the layout
+  // Measured over every row (not just the visible ones), so the centre line
   // doesn't jump when "Show all" is pressed.
-  const longest = Math.max(0, ...all.map((row) => textWidth(labelText(row))));
-  const narrow = LABEL_X + longest + LABEL_GAP > width * 0.45;
-  const labelWidth = narrow ? 0 : Math.ceil(LABEL_X + longest + LABEL_GAP);
-  const rowHeight = narrow ? ROW_STACKED : ROW;
-  const height = rows.length * rowHeight;
-  const biggest = Math.max(...all.map((row) => Math.abs(row.change)), 0.001);
-  const x = scaleLinear().domain([-biggest, biggest]).range([labelWidth + 4, Math.max(width - 4, labelWidth + 8)]);
-  const y = scaleBand().domain(rows.map((row) => row.feature)).range([0, height]);
-  const centre = x(0);
+  const { centre, leftRoom, rightRoom } = layout(all, width);
+
+  // One scale for both sides, so equal changes get equal-length bars.
+  // Raised bars use the room right of the centre, lowered bars the room left.
+  const biggestRaised = Math.max(0, ...all.filter((row) => row.change > 0).map((row) => row.change));
+  const biggestLowered = Math.max(0, ...all.filter((row) => row.change <= 0).map((row) => -row.change));
+  const pxPerUnit = Math.min(
+    biggestRaised > 0 ? (width - centre - PAD) / biggestRaised : Infinity,
+    biggestLowered > 0 ? (centre - PAD) / biggestLowered : Infinity,
+  );
+  const scale = Number.isFinite(pxPerUnit) ? pxPerUnit : 0;
+
+  // Each row's label lines and height; rows with wrapped labels are taller
+  let nextTop = 0;
+  const placed = rows.map((row) => {
+    const isRaised = row.change > 0;
+    const lines = wrapLabel(labelText(row), isRaised ? leftRoom : rightRoom);
+    const rowHeight = Math.max(ROW, lines.length * LINE + 12);
+    const top = nextTop;
+    nextTop += rowHeight;
+    return { row, isRaised, lines, top, rowHeight };
+  });
+  const height = nextTop;
 
   function choose(row) {
     setActive(row.feature);
@@ -99,14 +154,13 @@ function ContributionChart({ contributions, features, numberOf, selectedNumber, 
       {width > 0 && (
         <svg width={width} height={height + 24} role="group" aria-label="Features that changed this link's score">
           <line className="contribution-chart__centre" x1={centre} x2={centre} y1={0} y2={height} />
-          {rows.map((row) => {
-            const top = y(row.feature);
-            const isRaised = row.change > 0;
+          {placed.map(({ row, isRaised, lines, top, rowHeight }) => {
             const isSelected = row.number !== null && row.number === selectedNumber;
-            // Stacked: label on its own line at the top, bar underneath.
-            // Beside: label vertically centred in its column.
-            const labelY = narrow ? top + 14 : top + ROW / 2;
-            const barY = narrow ? top + 26 : top + (ROW - BAR) / 2;
+            // Label on the opposite side of the centre line from its bar,
+            // vertically centred in the row (wrapped lines centred as a block)
+            const labelX = isRaised ? centre - GAP : centre + GAP;
+            const firstLineY = top + rowHeight / 2 - ((lines.length - 1) * LINE) / 2;
+            const barY = top + (rowHeight - BAR) / 2;
             return (
               <g
                 key={row.feature}
@@ -128,20 +182,23 @@ function ContributionChart({ contributions, features, numberOf, selectedNumber, 
                 <rect className="contribution-chart__hit" x={0} y={top} width={width} height={rowHeight} rx={8} />
                 <text
                   className="contribution-chart__label"
-                  x={LABEL_X}
-                  y={labelY}
+                  textAnchor={isRaised ? "end" : "start"}
                   dominantBaseline="central"
                 >
-                  {labelText(row)}
+                  {lines.map((line, index) => (
+                    <tspan key={index} x={labelX} y={firstLineY + index * LINE}>
+                      {line}
+                    </tspan>
+                  ))}
                 </text>
                 <path
                   className={`contribution-chart__bar contribution-chart__bar--${isRaised ? "raised" : "lowered"}`}
-                  d={barPath(centre, x(row.change), barY, BAR)}
+                  d={barPath(centre, centre + row.change * scale, barY, BAR)}
                 />
               </g>
             );
           })}
-          <text className="contribution-chart__axis" x={labelWidth + 4} y={height + 16}>
+          <text className="contribution-chart__axis" x={PAD} y={height + 16}>
             ← Lowered risk
           </text>
           <text className="contribution-chart__axis" x={width - 4} y={height + 16} textAnchor="end">
