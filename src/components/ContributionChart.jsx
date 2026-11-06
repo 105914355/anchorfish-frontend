@@ -10,10 +10,25 @@ import "./ContributionChart.css";
 // "raised" bar opens the matching reason below the chart.
 
 const TOP = 8;            // bars shown before "Show all"
-const ROW = 36;           // px per bar row
+const ROW = 36;           // px per bar row (label beside the bar)
+const ROW_STACKED = 52;   // px per bar row when the label sits above the bar
 const BAR = 16;           // bar thickness (<= 24px)
-const LABEL_WIDTH = 170;  // feature names on the left
+const LABEL_X = 8;        // labels start 8px in from the row's edge
+const LABEL_GAP = 16;     // space between the label column and the bars
 const RADIUS = 4;         // rounded data end, square at the centre line
+
+// Width of a label as the SVG will draw it (13px Roboto Flex, see the CSS).
+// SVG text never wraps or makes room for itself, so the layout has to know
+// how long the names are. The canvas is made once and reused.
+function textWidth(text) {
+  textWidth.context ??= document.createElement("canvas").getContext("2d");
+  textWidth.context.font = "13px 'Roboto Flex', Roboto, Arial, sans-serif";
+  return textWidth.context.measureText(text).width;
+}
+
+function labelText(row) {
+  return `${row.number !== null ? `${row.number}. ` : ""}${row.title}`;
+}
 
 // A bar from the centre line (x0) to x1, rounded only at the far end
 function barPath(x0, x1, y, height) {
@@ -53,9 +68,15 @@ function ContributionChart({ contributions, features, numberOf, selectedNumber, 
   }));
   const rows = showAll ? all : all.slice(0, TOP);
 
-  const narrow = width < 420;
-  const labelWidth = narrow ? 0 : LABEL_WIDTH;
-  const height = rows.length * ROW;
+  // Labels go in a column beside the bars when the longest name fits in
+  // under 45% of the width; otherwise each label sits above its bar.
+  // Measured over every row (not just the visible ones), so the layout
+  // doesn't jump when "Show all" is pressed.
+  const longest = Math.max(0, ...all.map((row) => textWidth(labelText(row))));
+  const narrow = LABEL_X + longest + LABEL_GAP > width * 0.45;
+  const labelWidth = narrow ? 0 : Math.ceil(LABEL_X + longest + LABEL_GAP);
+  const rowHeight = narrow ? ROW_STACKED : ROW;
+  const height = rows.length * rowHeight;
   const biggest = Math.max(...all.map((row) => Math.abs(row.change)), 0.001);
   const x = scaleLinear().domain([-biggest, biggest]).range([labelWidth + 4, Math.max(width - 4, labelWidth + 8)]);
   const y = scaleBand().domain(rows.map((row) => row.feature)).range([0, height]);
@@ -82,7 +103,10 @@ function ContributionChart({ contributions, features, numberOf, selectedNumber, 
             const top = y(row.feature);
             const isRaised = row.change > 0;
             const isSelected = row.number !== null && row.number === selectedNumber;
-            const labelX = narrow ? (isRaised ? centre - 8 : centre + 8) : 0;
+            // Stacked: label on its own line at the top, bar underneath.
+            // Beside: label vertically centred in its column.
+            const labelY = narrow ? top + 14 : top + ROW / 2;
+            const barY = narrow ? top + 26 : top + (ROW - BAR) / 2;
             return (
               <g
                 key={row.feature}
@@ -101,20 +125,18 @@ function ContributionChart({ contributions, features, numberOf, selectedNumber, 
                 onMouseEnter={() => setActive(row.feature)}
                 onFocus={() => setActive(row.feature)}
               >
-                <rect className="contribution-chart__hit" x={0} y={top} width={width} height={ROW} rx={8} />
+                <rect className="contribution-chart__hit" x={0} y={top} width={width} height={rowHeight} rx={8} />
                 <text
                   className="contribution-chart__label"
-                  x={labelX}
-                  y={top + ROW / 2}
-                  textAnchor={narrow && isRaised ? "end" : "start"}
+                  x={LABEL_X}
+                  y={labelY}
                   dominantBaseline="central"
                 >
-                  {row.number !== null ? `${row.number}. ` : ""}
-                  {row.title}
+                  {labelText(row)}
                 </text>
                 <path
                   className={`contribution-chart__bar contribution-chart__bar--${isRaised ? "raised" : "lowered"}`}
-                  d={barPath(centre, x(row.change), top + (ROW - BAR) / 2, BAR)}
+                  d={barPath(centre, x(row.change), barY, BAR)}
                 />
               </g>
             );
