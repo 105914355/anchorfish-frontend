@@ -121,6 +121,10 @@ They are all drawn with D3, and the data comes from the training set exported by
 
 * Main libraries: React 19.3.0, React Router 8.5.1, D3 7.9.2, Vite 8.3.5, ESLint 10.14.0
 
+## 8. Statement of Generative AI use
+
+Generative AI (Claude, via Claude Code) was used as a tutor and reviewer while building the React frontend, in place of a generic search engine and documentation lookups. It was used to explain React and JavaScript concepts, plan components before they were written, and review code for bugs, accessibility and consistency with the Figma designs. With the Figma plugin, it read layouts, spacing and colour values from the Figma file. By extension, it drafted some component markup and CSS from those designs, helper modules such as `highlights.js` and the QR reading in `qrFile.js`, mock data matching the backend API, and bug fixes. The design handoff document (`design-handoff.md`), which records the colour tokens, type scale, component specifications, screen behaviour, copy and accessibility checklist, was drafted with Claude from the Figma designs, and was used as reference material during development. All outputs were validated, cross-checked, proofed, edited and vetted.
+
 ## References
 
 * [D3.js](https://d3js.org/)
